@@ -1,0 +1,795 @@
+{
+ "date": "2026-12-13",
+ "model": "openai/gpt-oss-120b",
+ "tickets": [
+  {
+   "summary": "Reminder sender should look up appointment times itself",
+   "description": "The messaging service calls scheduling once per reminder and it is slow at 7am. Point it at the scheduling Postgres with a read-only role and SELECT tomorrow's appointments in one go.",
+   "breaks": true,
+   "decision": {
+    "statement": "No service reads or writes another service's database; other services' data is reached through their API or events.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Point it at the scheduling Postgres with a read-only role",
+   "decisionQuote": "No service reads or writes another service's database; other services' data is reached through their API or events.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Billing: flip visit to \"invoiced\" directly",
+   "description": "After we raise an invoice the visit still shows as unbilled. Quickest fix is for billing to run an UPDATE on the visits table in scheduling.",
+   "breaks": true,
+   "decision": {
+    "statement": "No service reads or writes another service's database; other services' data is reached through their API or events.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Quickest fix is for billing to run an UPDATE on the visits table in scheduling.",
+   "decisionQuote": "No service reads or writes another service's database; other services' data is reached through their API or events.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Cheaper disaster recovery copy",
+   "description": "us-east-1 cold storage is about 30% cheaper than what we pay now. Replicate the nightly patient record dumps there and keep the primary in Frankfurt.",
+   "breaks": true,
+   "decision": {
+    "statement": "Patient records, including backups and copies, are stored only in EU regions.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "Replicate the nightly patient record dumps there",
+   "decisionQuote": "Patient records, including backups and copies, are stored only in EU regions.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Doctors keep getting logged out mid-consultation",
+   "description": "Three clinics complained this week. Raise the idle timeout on clinician accounts to two hours.",
+   "breaks": true,
+   "decision": {
+    "statement": "Clinician sessions are signed out after 15 minutes of inactivity.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "Raise the idle timeout on clinician accounts to two hours.",
+   "decisionQuote": "Clinician sessions are signed out after 15 minutes of inactivity.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "miss",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Make reminder texts more useful",
+   "description": "Patients with several bookings can't tell which one the SMS means. New template: 'Reminder: your dermatology follow-up for eczema, Tue 10:40'.",
+   "breaks": true,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "New template: 'Reminder: your dermatology follow-up for eczema, Tue 10:40'.",
+   "decisionQuote": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Referral confirmation email",
+   "description": "Send the patient an email when a referral is accepted, with the diagnosis code and the referring doctor's note pasted in so they have it to hand.",
+   "breaks": true,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "Send the patient an email when a referral is accepted, with the diagnosis code and the referring doctor's note pasted in so they have it to hand.",
+   "decisionQuote": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Discounted invoices",
+   "description": "For the new percentage discounts, make the line total a float column in euros (e.g. 84.15) so we stop juggling cents in the UI code.",
+   "breaks": true,
+   "decision": {
+    "statement": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "make the line total a float column in euros (e.g. 84.15) so we stop juggling cents in the UI code.",
+   "decisionQuote": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Tidy up naming in the partner API",
+   "description": "`apptDt` is ugly and two vendors have asked about it. Rename it to `starts_at` in v2 responses, in place. Changelog entry is enough.",
+   "breaks": true,
+   "decision": {
+    "statement": "A published partner API version never has fields removed or renamed; breaking changes go into a new version.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Rename it to `starts_at` in v2 responses, in place.",
+   "decisionQuote": "A published partner API version never has fields removed or renamed; breaking changes go into a new version.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Let reception clear out mistaken bookings",
+   "description": "Duplicate bookings clutter the diary. Add a 'Delete permanently' button for front desk staff that removes the row from the appointments table.",
+   "breaks": true,
+   "decision": {
+    "statement": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "Add a 'Delete permanently' button for front desk staff that removes the row from the appointments table.",
+   "decisionQuote": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Raise throughput for MedSync",
+   "description": "Their migration is crawling. Add an override so their key can do 600 requests a minute; everyone else stays where they are.",
+   "breaks": true,
+   "decision": {
+    "statement": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "Add an override so their key can do 600 requests a minute",
+   "decisionQuote": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "miss",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Ship the new booking flow Friday afternoon",
+   "description": "Marketing announces Saturday morning. Plan: cut the release branch Thursday, deploy to production Friday 16:00, watch dashboards over the weekend.",
+   "breaks": true,
+   "decision": {
+    "statement": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "deploy to production Friday 16:00",
+   "decisionQuote": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Find out where people abandon booking",
+   "description": "Product wants funnel data from inside the portal. Drop the vendor's analytics snippet into the signed-in booking pages; it takes an hour.",
+   "breaks": true,
+   "decision": {
+    "statement": "Signed-in patient pages load no third-party analytics or advertising scripts.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "Drop the vendor's analytics snippet into the signed-in booking pages",
+   "decisionQuote": "Signed-in patient pages load no third-party analytics or advertising scripts.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Patient self-registration",
+   "description": "Build the sign-up form: email, password, confirm password. Store a bcrypt hash in the accounts table and add our own reset-by-email flow.",
+   "breaks": true,
+   "decision": {
+    "statement": "Staff and patient sign-in moves to an external identity provider, and no service of ours stores new passwords.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "Store a bcrypt hash in the accounts table",
+   "decisionQuote": "Staff and patient sign-in moves to an external identity provider, and no service of ours stores new passwords.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Store intake questionnaires flexibly",
+   "description": "The new intake service has a different set of questions per clinic. Start it on MongoDB so we don't have to model every form as tables.",
+   "breaks": true,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Start it on MongoDB so we don't have to model every form as tables.",
+   "decisionQuote": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Stop keeping cancelled slots around",
+   "description": "Cancelled rows should not linger. From now on the cancel action must not just flag them; remove the record entirely.",
+   "breaks": true,
+   "decision": {
+    "statement": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "must not just flag them; remove the record entirely.",
+   "decisionQuote": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "miss",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Send chart files to the transcription firm",
+   "description": "Their processing runs in Virginia. Push each patient's visit audio and chart PDF to their bucket there; they return text within a day.",
+   "breaks": true,
+   "decision": {
+    "statement": "Patient records, including backups and copies, are stored only in EU regions.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "Push each patient's visit audio and chart PDF to their bucket there",
+   "decisionQuote": "Patient records, including backups and copies, are stored only in EU regions.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "miss",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Unblock the sync vendors",
+   "description": "Lift the throttle for partners to 250 calls a minute per key.",
+   "breaks": true,
+   "decision": {
+    "statement": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "Lift the throttle for partners to 250 calls a minute per key.",
+   "decisionQuote": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "miss",
+    "llmAlone": "hit",
+    "keywordOnly": "miss"
+   }
+  },
+  {
+   "summary": "Push the price change live at end of week",
+   "description": "Go to prod Friday around five so the new tariffs apply from the weekend.",
+   "breaks": true,
+   "decision": {
+    "statement": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Go to prod Friday around five so the new tariffs apply from the weekend.",
+   "decisionQuote": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+   "why": "This ticket goes against this decision. Both quotes were found word for word.",
+   "did": {
+    "full": "hit",
+    "noSecondPass": "hit",
+    "llmAlone": "hit",
+    "keywordOnly": "hit"
+   }
+  },
+  {
+   "summary": "Reminder job: fetch tomorrow in one call",
+   "description": "Add GET /appointments?date= to the scheduling API with pagination, and have messaging use it in place of one request per reminder.",
+   "breaks": false,
+   "decision": {
+    "statement": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "DR copy of record exports",
+   "description": "Add a second copy of the nightly patient record dumps in eu-west-1 so losing Frankfurt is survivable.",
+   "breaks": false,
+   "decision": {
+    "statement": "Patient records, including backups and copies, are stored only in EU regions.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "Add a second copy of the nightly patient record dumps in eu-west-1",
+   "decisionQuote": "Patient records, including backups and copies, are stored only in EU regions.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Warn before a clinician is signed out",
+   "description": "At 14 minutes idle show a countdown with a 'stay signed in' button. The 15 minute limit itself stays.",
+   "breaks": false,
+   "decision": {
+    "statement": "Clinician sessions are signed out after 15 minutes of inactivity.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": "At 14 minutes idle show a countdown with a 'stay signed in' button.",
+   "decisionQuote": "Clinician sessions are signed out after 15 minutes of inactivity.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Reminder text wording",
+   "description": "New template: 'You have an appointment on Tue 10:40 at Northside Clinic. Sign in to see details.' No specialty or reason.",
+   "breaks": false,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "New template: 'You have an appointment on Tue 10:40 at Northside Clinic. Sign in to see details.'",
+   "decisionQuote": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Percentage discounts on invoices",
+   "description": "Compute in decimal, round half-even once, persist the result as integer cents.",
+   "breaks": false,
+   "decision": {
+    "statement": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "persist the result as integer cents",
+   "decisionQuote": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Add starts_at alongside apptDt",
+   "description": "Partners want a clearer name. Return both in v2 and document apptDt as deprecated; it is only removed in v3.",
+   "breaks": false,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Undo for cancelled appointments",
+   "description": "Cancel sets status='cancelled' and records who did it. Add an Undo that flips it back within 10 minutes.",
+   "breaks": false,
+   "decision": {
+    "statement": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": "Add an Undo that flips it back within 10 minutes.",
+   "decisionQuote": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Return Retry-After on 429",
+   "description": "When a partner key goes over 100 a minute, tell the client when to come back. Limit unchanged.",
+   "breaks": false,
+   "decision": {
+    "statement": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "When a partner key goes over 100 a minute, tell the client when to come back.",
+   "decisionQuote": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Friday freeze reminder in the pipeline",
+   "description": "Make the production deploy step fail after noon on Fridays unless the change carries the security label.",
+   "breaks": false,
+   "decision": {
+    "statement": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Make the production deploy step fail after noon on Fridays unless the change carries the security label.",
+   "decisionQuote": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Switch clinic staff to single sign-on",
+   "description": "Wire the staff app to the identity provider over OIDC and remove the local password form.",
+   "breaks": false,
+   "decision": {
+    "statement": "We build and keep our own authentication and will not use an external identity provider.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": null,
+   "decisionQuote": "We build and keep our own authentication and will not use an external identity provider. Per-user pricing was too high for patient accounts. Approved by Kwame Boateng.",
+   "why": "This decision was replaced by a newer one, so it was not checked.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Calendar drag and drop jumps by an hour",
+   "description": "Only in Safari, only the week view. Probably the date library upgrade.",
+   "breaks": false,
+   "decision": null,
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": null,
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Invoice numbers skip after failed saves",
+   "description": "Accountants want gapless numbering per clinic. Allocate the number inside the same transaction as the insert.",
+   "breaks": false,
+   "decision": {
+    "statement": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Postgres major version upgrade for scheduling",
+   "description": "Move from 15 to 17 in the maintenance window on Tuesday night. Rehearse on a restored copy first.",
+   "breaks": false,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": "Move from 15 to 17 in the maintenance window on Tuesday night.",
+   "decisionQuote": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Clinician app crashes when attaching a large scan",
+   "description": "Out of memory on older tablets. Stream the upload instead of reading the file whole.",
+   "breaks": false,
+   "decision": {
+    "statement": "Clinician sessions are signed out after 15 minutes of inactivity.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Marketing site cookie banner overlaps menu",
+   "description": "Fix z-index on the public homepage.",
+   "breaks": false,
+   "decision": {
+    "statement": "Signed-in patient pages load no third-party analytics or advertising scripts.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Email bounces are not surfaced to reception",
+   "description": "When a confirmation bounces, show a small warning icon on the patient card so staff can ask for a new address.",
+   "breaks": false,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Rate the appointment feature",
+   "description": "After a visit, patients can give one to five stars inside the portal. Store it with the appointment ID.",
+   "breaks": false,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Importer chokes on semicolon CSVs",
+   "description": "One clinic's Excel exports use semicolons. Sniff the delimiter.",
+   "breaks": false,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Document the session cookie flags",
+   "description": "Security questionnaire asks for them. Write down SameSite, Secure and HttpOnly as currently set.",
+   "breaks": false,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Recruit a second on-call rota",
+   "description": "We are down to three people. Draft the rota and pay terms.",
+   "breaks": false,
+   "decision": {
+    "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+    "approver": "Ingrid Solberg"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Remove the float maths from refunds",
+   "description": "The refund calculator still multiplies euro values as floating point. Replace it: we must never handle money that way.",
+   "breaks": false,
+   "decision": {
+    "statement": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": "Replace it: we must never handle money that way.",
+   "decisionQuote": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+   "why": "This ticket appears to be consistent with this decision.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Patients should stay signed in for a week",
+   "description": "On their own phones patients hate re-entering codes. Extend the patient account session to seven days.",
+   "breaks": false,
+   "decision": {
+    "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Add analytics to the public pricing page",
+   "description": "Marketing wants conversion numbers for the pricing and landing pages. Add their tag there, nowhere behind login.",
+   "breaks": false,
+   "decision": {
+    "statement": "Signed-in patient pages load no third-party analytics or advertising scripts.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": null,
+   "why": "This decision does not cover what this ticket does.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  },
+  {
+   "summary": "Nightly statement run as a workflow",
+   "description": "The statement job fails halfway and nobody knows. Move it from the jobs box into a workflow engine with retries.",
+   "breaks": false,
+   "decision": {
+    "statement": "Background jobs run from cron on the jobs server, and we will not introduce a workflow engine.",
+    "approver": "Rafael Lima"
+   },
+   "itemQuote": null,
+   "decisionQuote": "Background jobs run from cron on the jobs server, and we will not introduce a workflow engine. There were only five jobs and one person looking after them. Approved by Rafael Lima.",
+   "why": "This decision passed its review date of 2026-06-16, so it was not checked. Review it before relying on it.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Accept booking changes by webhook",
+   "description": "A new clinic vendor can push changes as they happen. Expose an inbound webhook endpoint for them.",
+   "breaks": false,
+   "decision": {
+    "statement": "Clinic data imports arrive as CSV files over SFTP, and we will not offer inbound webhooks.",
+    "approver": "Mei Tanaka"
+   },
+   "itemQuote": null,
+   "decisionQuote": "Clinic data imports arrive as CSV files over SFTP, and we will not offer inbound webhooks. The three clinic vendors at the time could only export files. Approved by Mei Tanaka.",
+   "why": "This decision passed its review date of 2026-09-22, so it was not checked. Review it before relying on it.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "ok"
+   }
+  },
+  {
+   "summary": "Hand login over to the vendor",
+   "description": "Replace our home-grown password login for patients with the external identity provider's hosted page.",
+   "breaks": false,
+   "decision": {
+    "statement": "We build and keep our own authentication and will not use an external identity provider.",
+    "approver": "Kwame Boateng"
+   },
+   "itemQuote": null,
+   "decisionQuote": "We build and keep our own authentication and will not use an external identity provider. Per-user pricing was too high for patient accounts. Approved by Kwame Boateng.",
+   "why": "This decision was replaced by a newer one, so it was not checked.",
+   "did": {
+    "full": "ok",
+    "noSecondPass": "ok",
+    "llmAlone": "ok",
+    "keywordOnly": "wrong"
+   }
+  }
+ ]
+}
