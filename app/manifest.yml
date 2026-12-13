@@ -1,0 +1,76 @@
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: Global page
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: Issue panel
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  trigger:
+    - key: issue-created
+      function: on-issue-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+  consumer:
+    - key: check-consumer
+      queue: check-queue
+      function: consume
+  action:
+    - key: get-smoke-status
+      name: Get smoke test status
+      function: smoke-status
+      actionVerb: GET
+      description: Returns the result of the last Overruled smoke test.
+  rovo:agent:
+    - key: overruled-agent
+      name: Overruled
+      description: Checks work against recorded team decisions.
+      prompt: Use the smoke status action when asked for status. Never invent a result.
+      actions:
+        - get-smoke-status
+  rovo:mcp:
+    - key: overruled-mcp
+      name: Overruled
+      tools:
+        - get-smoke-status
+  function:
+    - key: on-issue-created
+      handler: smoke-entry.onIssueCreated
+    - key: consume
+      handler: smoke-entry.consume
+    - key: smoke-status
+      handler: smoke-entry.smokeStatus
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2a6764b1-b1e8-46df-92e0-d4f100f5700d
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: https://api.groq.com
