@@ -254,3 +254,8 @@ export function pickIssueType(types) {
     ?? usable.find((t) => t.name !== 'Epic')
     ?? usable[0];
 }
+
+/** Seconds before a rate-limited job runs again: what the model asked for, plus up to 10 to spread sites out. */
+export function queueRetrySeconds(retryAfterSec, random = Math.random) {
+  return Math.min(Math.max(Math.ceil(retryAfterSec ?? 60), 1) + Math.floor(random() * 11), 900);
+}

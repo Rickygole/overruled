@@ -10,28 +10,31 @@ import { extractComment, extractPage, failJob } from './capture.js';
 import { reconcile } from './reconcile.js';
 import { corpusDecisions } from './corpus.js';
 import * as store from './store.js';
-import { REVIEW_LABEL, SECURED_ISSUE, isFreshCheck, todayOf } from './pure.js';
+import { REVIEW_LABEL, SECURED_ISSUE, isFreshCheck, queueRetrySeconds, todayOf } from './pure.js';
+
+// Every install shares one per-minute allowance, so a busy minute may take more than one wait.
+const MAX_RETRIES = 3;
 
 export async function consume(event) {
   const job = event.body;
-  const retried = (event.retryContext?.retryCount ?? 0) > 0;
+  const lastTry = (event.retryContext?.retryCount ?? 0) >= MAX_RETRIES;
   switch (job.type) {
     case 'check':
-      return check(job.issueKey, retried);
+      return check(job.issueKey, lastTry);
     case 'extractComment':
     case 'extractPage':
-      return capture(job, retried);
+      return capture(job, lastTry);
     case 'liveEval':
-      return liveEval(retried);
+      return liveEval(lastTry);
     default:
       console.warn('Ignoring unknown job type', job.type);
   }
 }
 
-/** Asks the platform to run the job again later, once. */
+/** Asks the platform to run the job again later. The spread keeps waiting sites from all returning at once. */
 const retryLater = (retryAfterSec) =>
   new InvocationError({
-    retryAfter: Math.min(Math.max(Math.ceil(retryAfterSec ?? 60), 1), 900),
+    retryAfter: queueRetrySeconds(retryAfterSec),
     retryReason: InvocationErrorCode.FUNCTION_UPSTREAM_RATE_LIMITED,
   });
 
@@ -52,7 +55,7 @@ function errorResult(issueKey, decisionsVersion, message) {
   };
 }
 
-async function check(issueKey, retried) {
+async function check(issueKey, lastTry) {
   const decisionsVersion = await store.getDecisionsVersion();
   try {
     const issue = await readItem(issueKey, 'app');
@@ -81,7 +84,7 @@ async function check(issueKey, retried) {
         today,
         decisionsVersion,
       });
-      if (result.error?.kind === 'rate_limited' && !retried) return retryLater(result.error.retryAfterSec);
+      if (result.error?.kind === 'rate_limited' && !lastTry) return retryLater(result.error.retryAfterSec);
       await store.putCheck(issueKey, result);
     }
     await store.clearPending(issueKey);
@@ -99,11 +102,11 @@ async function check(issueKey, retried) {
   }
 }
 
-async function capture(job, retried) {
+async function capture(job, lastTry) {
   try {
     await (job.type === 'extractPage' ? extractPage(job) : extractComment(job));
   } catch (error) {
-    if (error.kind === 'rate_limited' && !retried) return retryLater(error.retryAfterSec);
+    if (error.kind === 'rate_limited' && !lastTry) return retryLater(error.retryAfterSec);
     console.error('Capture failed', error.message);
     await failJob(job.job.name, error);
   }
@@ -111,7 +114,7 @@ async function capture(job, retried) {
 }
 
 /** Runs the three bundled scenarios against the bundled decisions with the live model. */
-async function liveEval(retried) {
+async function liveEval(lastTry) {
   const today = todayOf();
   const decisions = corpusDecisions(corpus.adrs, (adr) => ({ key: adr.slug, url: '' }), {
     reviewMonths: 12,
@@ -128,7 +131,7 @@ async function liveEval(retried) {
     llmCalls += result.llmCalls;
     model = result.model ?? model;
     if (result.error) {
-      if (result.error.kind === 'rate_limited' && !retried) return retryLater(result.error.retryAfterSec);
+      if (result.error.kind === 'rate_limited' && !lastTry) return retryLater(result.error.retryAfterSec);
       error = result.error;
       break;
     }
