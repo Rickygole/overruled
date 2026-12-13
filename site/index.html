@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overruled for Jira</title>
 <meta name="description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
-<meta property="og:title" content="Your team already decided this.">
+<meta property="og:title" content="Overruled for Jira">
 <meta property="og:description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
 <meta property="og:image" content="https://overruled-henna.vercel.app/share.png">
 <meta property="og:url" content="https://overruled-henna.vercel.app/">
@@ -30,14 +30,20 @@
     <a href="evidence.html">Evidence</a>
     <a href="#try">Test it</a>
     <a href="https://github.com/Rickygole/overruled">GitHub</a>
+    <a class="get" href="/install">Install</a>
   </nav>
 </header>
 
 <main id="main">
 <section class="court" data-court data-mode="title" tabindex="-1">
   <div class="intro">
-    <h1><span class="flat-name">Overruled</span> Your team already decided this. Somebody just opened a ticket that breaks it.</h1>
-    <p class="go"><button type="button" class="push red" data-play disabled>Play the game</button> <a class="push" href="/install">Install for Jira</a></p>
+    <h1><span class="flat-name">Overruled</span> A Jira app that warns you when a ticket breaks a decision your team already made.</h1>
+    <div class="told">
+      <p>In April, the team decided: “No service reads or writes another service's database.”</p>
+      <p>A new ticket says: “Billing service reads directly from the Orders database.”</p>
+      <p>Overruled marks the ticket: Conflict.</p>
+    </div>
+    <p class="go"><a class="push red" href="#agent">See it work</a> <button type="button" class="push" data-play disabled>Play the game</button></p>
   </div>
 
   <div class="hud">

@@ -31,6 +31,7 @@
 .intro { inset: auto var(--edge) clamp(1.25rem, 4.5vh, 2.75rem); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 3rem; }
 .intro h1 { max-width: 38rem; font-size: clamp(1.375rem, 2.15vw, 2rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.03em; word-spacing: 0; text-wrap: balance; }
 .flat-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hud, .final { visibility: hidden; }
 [data-mode="game"] .intro, [data-mode="end"] .intro { visibility: hidden; }
 [data-mode="game"] .hud, [data-mode="end"] .final { visibility: visible; }
@@ -131,10 +132,13 @@
   .final .small { font-size: 0.9375rem; }
 }
 
+@media (max-aspect-ratio: 95/100) and (max-height: 720px) { .home .bar .name { display: none; } }
+
 /* No WebGL or no script: the same story as plain text. */
 .flat .world { display: none; }
 .flat .flat-name { position: static; display: block; width: auto; height: auto; clip-path: none; font-size: clamp(4rem, 15vw, 14rem); font-weight: 900; letter-spacing: -0.05em; line-height: 0.95; }
 .flat .intro h1 { max-width: none; }
+.flat .told { position: static; width: 100%; height: auto; clip-path: none; font-size: 1.25rem; line-height: 1.5; }
 .flat [data-play], .flat .pick { display: none; }
 .flat .trip section { height: auto; padding-block: 3rem; }
 .flat .say { position: static; transform: none; width: auto; max-width: 40rem; }

@@ -47,7 +47,7 @@ async function open() {
 
   const pieces = new Pieces(scene);
   const hall = court(scene, glyphs, pieces);
-  hall.load(tickets.tickets.filter((t) => t.summary.length < 44).slice(0, 12).map((t) => t.summary));
+  hall.show(demo.runs[0]);
   const trip = journey(scene, demo.runs);
 
   const pointer = { x: 0, y: 0, wx: 0 };
@@ -186,7 +186,6 @@ async function open() {
   }
   requestAnimationFrame(frame);
 
-  if (!calm) setTimeout(() => { if (hall.mode === 'title' && down < 0.1) hall.slam(0); }, 2300);
 }
 
 open().catch((e) => { console.error(e); flat(); });

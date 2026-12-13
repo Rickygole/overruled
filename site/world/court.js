@@ -64,16 +64,55 @@ export function court(scene, glyphs, pieces) {
   mesh(box(70, 0.5, 2, 0.2), BLUE, belt, 0, 0.85, 0);
   for (let x = -33; x <= 33; x += 6) mesh(box(0.4, 0.7, 1.4, 0.08), BLUE, belt, x, 0.3, 0);
   const ribs = Array.from({ length: 36 }, (_, i) => mesh(box(0.14, 0.06, 1.8, 0.02), WHITE, belt, i * 2 - 35, 1.11, 0));
-  let riders = [];
-  function load(titles) {
-    riders = titles.map((title, i) => {
-      const c = card(belt, { w: 2.9, h: 1.9, title, px: 420, size: 108 });
-      c.position.set(i * 6.2 - 34, 2.12, 0);
-      return c;
-    });
-  }
-
   const play = arcade(root, pieces);
+
+  // ---------- one real ruling, acted out above the title ----------
+
+  const example = group(root);
+  let act = null, clock = 0;
+  function show(run) {
+    const day = new Date(`${run.finding.decidedOn}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    const rule = run.finding.statement.split(';')[0];
+    const build = (w, h, size) => {
+      const g = group(example);
+      const old = card(g, { w, h, head: `Decided ${day}`, headScale: 1.15, title: rule, px: 1100, size });
+      const ticket = card(g, { w, h, head: 'New ticket', headScale: 1.15, band: '#2457ff', title: run.summary, px: 1100, size });
+      const slab = card(g, { w: 3.5, h: 1.05, title: 'Conflict', paper: '#c20d15', ink: '#fff', size: 250, px: 700, middle: true });
+      return { g, old, ticket, slab };
+    };
+    act = { wide: build(5.9, 2.95, 88), tall: build(7.3, 2.5, 76), struck: false };
+  }
+  function moveExample(dt) {
+    if (!act) return;
+    const on = mode === 'title';
+    example.position.y = damp(example.position.y, on ? 0 : 12, 5, dt);
+    example.visible = example.position.y < 11;
+    act.wide.g.visible = !tall;
+    act.tall.g.visible = tall;
+    if (on) clock += dt;
+    const c = tall ? act.tall : act.wide;
+    const a = calm ? 1 : pop(clock, 0.5, 1.1), b = calm ? 1 : ease(clock, 1.5, 2.2);
+    const z = -1.6;
+    if (tall) {
+      c.old.position.set(0, lerp(16, 8.9, a), z);
+      c.ticket.position.set(lerp(-14, 0, b), 5.75, z);
+      c.slab.position.set(1.9, 4.1, z + 0.5);
+    } else {
+      c.old.position.set(-3.5, lerp(13, 5.1, a), z);
+      c.ticket.position.set(lerp(18, 3.5, b), 5.1, z);
+      c.slab.position.set(4.7, 3.15, z + 0.5);
+    }
+    c.old.rotation.z = 0.015; c.ticket.rotation.z = -0.02;
+    if (!act.struck && (calm || clock > 2.9) && on) {
+      if (calm) act.struck = true;
+      else {
+        const t = c.ticket.position;
+        strike(t.x, t.y + c.ticket.userData.h / 2, z + 0.4, () => { act.struck = true; act.at = clock; ring(t.x, t.y, false, z + 0.6); pieces.confetti(t.x, t.y, 0, 22, [WHITE, RED, INK]); });
+      }
+    }
+    const k = !act.struck ? 0 : calm ? 1 : pop(clock, act.at, act.at + 0.4);
+    for (const x of [act.wide, act.tall]) { x.slab.visible = k > 0.01; x.slab.scale.setScalar(Math.max(0.01, k)); x.slab.rotation.z = -0.07; }
+  }
 
   // ---------- the gavel and how it strikes ----------
 
@@ -168,7 +207,7 @@ export function court(scene, glyphs, pieces) {
   layout(false);
 
   return {
-    root, layout, load, crown, play,
+    root, layout, show, crown, play,
     get shake() { return shake; },
     tone: 0xffe71f,
     set mode(m) { mode = m; play.on = m === 'game'; },
@@ -192,7 +231,7 @@ export function court(scene, glyphs, pieces) {
     shot() {
       if (mode === 'game') return tall ? { at: [0.6, 5.1, -4.4], w: 9.3, h: 14.6, dir: [0, 0.1, 1] } : { at: [0, 4.15, -4.4], w: 18.4, h: 10.4, dir: [0, 0.13, 1] };
       if (mode === 'end') return tall ? { at: [0, 3.9, 0], w: 11.5, h: 9, dir: [0.15, 0.2, 1], shift: [0, -0.3] } : { at: [0, 4, 0], w: 19, h: 11.4, dir: [-0.25, 0.2, 1], shift: [-0.2, 0] };
-      return tall ? { at: [0, 2.2, 0], w: 8.6, h: 13.5, dir: [0.05, 0.22, 1], shift: [0, -0.04] } : { at: [0, 2.75, 0], w: 15.4, h: 9.6, dir: [0.05, 0.2, 1] };
+      return tall ? { at: [0, 4.15, 0], w: 8.6, h: 17, dir: [0.05, 0.16, 1], shift: [0, -0.04] } : { at: [0, 2.7, 0], w: 15.4, h: 10.4, dir: [0.05, 0.2, 1] };
     },
     update(dt, time, pointer) {
       shake = calm ? 0 : Math.max(0, shake - dt * 1.1);
@@ -201,7 +240,7 @@ export function court(scene, glyphs, pieces) {
       word.visible = word.position.y > -5.3;
       belt.position.y = damp(belt.position.y, mode === 'end' ? -6 : 0, 5, dt);
 
-      if (title) Object.assign(aim, { x: clamp(pointer.wx, tall ? -3.4 : -6.5, tall ? 3.4 : 6.5) + reach, y: (tall ? CAP * 2 : CAP) + half + 0.9, z: 0, r: -0.62, s: 1 });
+      if (title) Object.assign(aim, { x: clamp(pointer.wx - (tall ? 2.7 : 0), tall ? -3.4 : -6.5, tall ? 2 : 6.5) + reach * 0.5, y: (tall ? CAP * 2 + half * 0.36 + 0.2 : CAP + half * 0.5 + 0.35), z: 0.6, r: -0.35, s: tall ? 0.36 : 0.5 });
       else if (mode === 'game') {
         const t = play.aimed;
         const s = 0.5;
@@ -210,10 +249,10 @@ export function court(scene, glyphs, pieces) {
 
       const roll = calm && title ? 0 : dt * 1.7;
       ribs.forEach((r) => { r.position.x += roll; if (r.position.x > 35) r.position.x -= 72; });
-      riders.forEach((r) => { r.visible = title; r.position.x += roll; if (r.position.x > 34) r.position.x -= riders.length * 6.2; });
 
       moveLetters(Math.min(dt, 0.03));
       moveHammer(dt, time);
+      moveExample(dt);
       play.update(dt, time);
       movePodium(dt, time);
 
