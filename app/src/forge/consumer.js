@@ -1,0 +1,138 @@
+// Async events consumer: all background model work goes through here, one job at a time.
+import { InvocationError, InvocationErrorCode } from '@forge/events';
+import scenarios from '../demo-data/scenarios.json';
+import corpus from '../demo-data/corpus.json';
+import { checkItem, effectiveStatus, PROMPT_VERSION, contentHash } from '../engine/index.js';
+import { getLlm } from './llm-port.js';
+import { readItem } from './jira.js';
+import { HttpError } from './request.js';
+import { extractComment, extractPage, failJob } from './capture.js';
+import { reconcile } from './reconcile.js';
+import { corpusDecisions } from './corpus.js';
+import * as store from './store.js';
+import { REVIEW_LABEL, isFreshCheck, todayOf } from './pure.js';
+
+export async function consume(event) {
+  const job = event.body;
+  const retried = (event.retryContext?.retryCount ?? 0) > 0;
+  switch (job.type) {
+    case 'check':
+      return check(job.issueKey, retried);
+    case 'extractComment':
+    case 'extractPage':
+      return capture(job, retried);
+    case 'liveEval':
+      return liveEval(retried);
+    default:
+      console.warn('Ignoring unknown job type', job.type);
+  }
+}
+
+/** Asks the platform to run the job again later, once. */
+const retryLater = (retryAfterSec) =>
+  new InvocationError({
+    retryAfter: Math.min(Math.max(Math.ceil(retryAfterSec ?? 60), 1), 900),
+    retryReason: InvocationErrorCode.FUNCTION_UPSTREAM_RATE_LIMITED,
+  });
+
+function errorResult(issueKey, decisionsVersion, message) {
+  return {
+    issueKey,
+    contentHash: '',
+    decisionsVersion,
+    state: 'error',
+    abstained: true,
+    reason: message,
+    findings: [],
+    model: null,
+    promptVersion: PROMPT_VERSION,
+    llmCalls: 0,
+    error: { kind: 'http', message },
+    checkedAt: new Date().toISOString(),
+  };
+}
+
+async function check(issueKey, retried) {
+  const decisionsVersion = await store.getDecisionsVersion();
+  try {
+    const issue = await readItem(issueKey, 'app');
+    if (issue.labels.includes(REVIEW_LABEL)) {
+      await store.clearPending(issueKey);
+      return;
+    }
+    const [decisions, settings, prior] = await Promise.all([
+      store.getDecisions(),
+      store.getSettings(),
+      store.getCheck(issueKey),
+    ]);
+    const today = todayOf();
+    const context = { projectKey: issue.projectKey, decisions, settings };
+    const activeIds = new Set(decisions.filter((d) => effectiveStatus(d, today) === 'active').map((d) => d.id));
+
+    let result = prior;
+    if (!isFreshCheck(prior, { contentHash: contentHash(issue.item), decisionsVersion, activeIds })) {
+      result = await checkItem(issue.item, decisions, getLlm(), {
+        threshold: settings.threshold,
+        today,
+        decisionsVersion,
+      });
+      if (result.error?.kind === 'rate_limited' && !retried) return retryLater(result.error.retryAfterSec);
+      await store.putCheck(issueKey, result);
+    }
+    await store.clearPending(issueKey);
+    await reconcile(issueKey, result, context).catch((error) => {
+      // The result is stored and shown in the panel. The next event retries the comment and label.
+      console.error(`Could not update ${issueKey}`, error.message);
+    });
+  } catch (error) {
+    await store.clearPending(issueKey);
+    if (error instanceof HttpError && error.status === 404) return; // issue deleted or not visible to the app
+    console.error(`Check of ${issueKey} failed`, error.message);
+    await store.putCheck(issueKey, errorResult(issueKey, decisionsVersion, error.message));
+  }
+}
+
+async function capture(job, retried) {
+  try {
+    await (job.type === 'extractPage' ? extractPage(job) : extractComment(job));
+  } catch (error) {
+    if (error.kind === 'rate_limited' && !retried) return retryLater(error.retryAfterSec);
+    console.error('Capture failed', error.message);
+    await failJob(job.job.name, error);
+  }
+  return undefined;
+}
+
+/** Runs the three bundled scenarios against the bundled decisions with the live model. */
+async function liveEval(retried) {
+  const today = todayOf();
+  const decisions = corpusDecisions(corpus.adrs, (adr) => ({ key: adr.slug, url: '' }), {
+    reviewMonths: 12,
+    at: `${today}T00:00:00.000Z`,
+  });
+  const { threshold } = await store.getSettings();
+  const results = [];
+  let model = null;
+  let llmCalls = 0;
+  let error = null;
+  for (const scenario of scenarios.scenarios) {
+    const item = { key: null, summary: scenario.summary, description: scenario.description };
+    const result = await checkItem(item, decisions, getLlm(), { threshold, today, decisionsVersion: 0 });
+    llmCalls += result.llmCalls;
+    model = result.model ?? model;
+    if (result.error) {
+      if (result.error.kind === 'rate_limited' && !retried) return retryLater(result.error.retryAfterSec);
+      error = result.error;
+      break;
+    }
+    results.push({
+      id: scenario.id,
+      title: scenario.title,
+      expected: scenario.expected,
+      got: result.state,
+      ok: result.state === scenario.expected,
+      reason: result.reason,
+    });
+  }
+  await store.putJob('live', { state: error ? 'error' : 'done', results, model, llmCalls, error });
+}

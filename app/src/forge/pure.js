@@ -78,14 +78,6 @@ export function mergeSettings(current, patch) {
 
 export const todayOf = (now = new Date()) => now.toISOString().slice(0, 10);
 
-export function addMonths(date, months) {
-  const [y, m, d] = date.split('-').map(Number);
-  const target = new Date(Date.UTC(y, m - 1 + months, 1));
-  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  target.setUTCDate(Math.min(d, last));
-  return target.toISOString().slice(0, 10);
-}
-
 /** Milliseconds to wait after a 429, or null when the wait is too long to sit through. */
 export function retryDelayMs(retryAfterHeader, attempt, maxMs = 8000) {
   const seconds = Number(retryAfterHeader);
@@ -221,4 +213,20 @@ export function openConflicts(result, feedback = []) {
       .map((f) => f.decisionId),
   );
   return (result?.findings ?? []).filter((f) => f.state === 'conflict' && !dismissed.has(f.decisionId));
+}
+
+// ---------- more comment and page text ----------
+
+export function dismissedCommentAdf(decisionId) {
+  return textToAdf(
+    `The Overruled conflict between this issue and decision ${decisionId} was dismissed by a user.\n` +
+      `Overruled:${decisionId}`,
+  );
+}
+
+// The extraction prompt reads no further than this.
+export const MAX_PAGE_CHARS = 6000;
+
+export function capText(text, max = MAX_PAGE_CHARS) {
+  return text.length <= max ? { text, truncated: false } : { text: text.slice(0, max), truncated: true };
 }

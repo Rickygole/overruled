@@ -23,11 +23,6 @@ test('mergeSettings validates and ignores unknown keys', () => {
   assert.throws(() => p.mergeSettings({}, { commentOnConflict: 'yes' }), p.InputError);
 });
 
-test('addMonths clamps to the end of the month', () => {
-  assert.equal(p.addMonths('2026-01-31', 1), '2026-02-28');
-  assert.equal(p.addMonths('2026-04-14', 12), '2027-04-14');
-});
-
 test('retryDelayMs honors Retry-After and gives up on long waits', () => {
   assert.equal(p.retryDelayMs('2', 0), 2000);
   assert.equal(p.retryDelayMs(null, 1), 2000);
