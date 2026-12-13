@@ -1,106 +1,105 @@
 # Overruled
 
-**Project page:** https://overruled-henna.vercel.app
-
 **Cite the decision, or stay quiet.**
 
-A Forge app that checks new Jira work against recorded team decisions. When a ticket contradicts an
-active decision, it quotes the decision and the ticket word for word, names the approver, and links
-the source. When it cannot prove a conflict, it does not raise one, and it says why.
+Project page: https://overruled-henna.vercel.app
 
-Status: in development for a hackathon. This README describes the design. Anything not yet built
-is marked as planned. There is no install link and no evaluation result yet.
+Overruled is a Forge app for Jira and Confluence. It records the decisions a team has made and reads
+new Jira issues against them. When an issue goes against a decision that is still in force, it quotes
+both word for word, names who approved the decision and links the source. When it can't prove a
+conflict, it doesn't raise one, and it tells you which check stopped it.
 
-## How a Conflict is decided
+## What it does
 
-The model proposes and fixed checks decide. The whole check is one pure function,
-`checkItem(item, decisions, llm, cfg)`, in `app/src/engine/`. A Conflict needs all six checks to
-pass, in order:
+| Where | What you get |
+|---|---|
+| Every Jira issue | A status in the side bar: Conflict, Related but not proven, or Nothing found. Open it for both quotes and the reason. |
+| A conflict | Open a linked review task, dismiss it, or propose a new decision that replaces the old one. |
+| Confluence page, Jira comment | "Record decision" finds the decision, the reason and the approver. An admin confirms it before it is used. |
+| Apps > Overruled | All decisions, proposals waiting for confirmation, the evaluation and settings. |
+| Rovo chat | The Overruled agent answers "why did we decide this?" from recorded decisions only. |
+| MCP | A coding agent can check a planned change before it opens a ticket or a pull request. |
 
-1. **Status**: the decision is active (not proposed, rejected, superseded or past review).
-2. **Quotes**: both quotes are found word for word in their sources.
-3. **Label**: the model labels the work as contradicting the decision.
-4. **Confidence**: at or above the threshold.
-5. **Shared tag**: the issue and the decision share a specific tag, such as a service or database.
-6. **Second pass**: asked whether both could be true at once, the model does not say yes.
+## How a conflict is decided
 
-The first check that fails stops the finding, and the panel shows which one. "Nothing found" means no
-proof either way. If the model is unavailable, the app shows an error; it never falls back to
-prepared answers.
+The model gives an opinion and ordinary code decides. The whole check is one function,
+`checkItem(item, decisions, llm, cfg)` in [`app/src/engine`](app/src/engine), and the evaluation runs that
+same code. A conflict needs all six checks, in this order:
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for data shapes, module contracts and the plan.
+1. **Status.** The decision is in force. Proposed, rejected, replaced and overdue decisions don't count.
+2. **Quotes.** Both quotes are in their sources word for word, and the text around them doesn't rule
+   them out. A bullet under "Out of scope" is not a plan.
+3. **Label.** The model says the issue goes against the decision.
+4. **Confidence.** At or above the threshold.
+5. **Same subject.** Both name the same system or topic, or check 6 answers with a clear no.
+6. **Both true?** Asked separately whether both could be true at once, the model does not say yes.
+
+If the model is unavailable or the daily allowance is used up, the app shows an error. There are no
+prepared answers to fall back on.
+
+## Evaluation
+
+<!-- eval:start -->
+The locked test has not been run yet.
+<!-- eval:end -->
+
+There are 32 development cases and 44 test cases, all synthetic, written and labelled by one person.
+The test cases were locked by hash before any tuning ([`eval/LOCK.json`](eval/LOCK.json)), and tuning used
+the development cases only. See [eval/README.md](eval/README.md) to run it.
+
+## Try it
+
+1. Install Overruled on your Jira site. The link is on the [project page](https://overruled-henna.vercel.app/#try).
+2. Open **Apps > Overruled**, choose a project and press **Load demo data**. This makes no model calls.
+3. Create an issue in that project. Give it a few seconds and refresh: the side bar should say **Conflict**.
+   - Summary: `Billing service reads directly from the Orders database`
+   - Description: `For faster reporting, the Billing service will read directly from the Orders database.`
+4. Create another. This one should say **Related, not proven**, with no comment on the issue.
+   - Summary: `Add a read replica for the Orders database`
+   - Description: `Add a read replica for the Orders database.`
+5. In Rovo chat, pick the **Overruled** agent and ask `Can the Billing service read the Orders database?`
+6. Write an issue of your own. The demo issues are not special-cased.
+
+### MCP
+
+Atlassian keeps outside access off by default. An admin turns it on in Atlassian Administration > Apps >
+Sites > (site) > Connected apps. Then point a client at
+`https://mcp.atlassian.com/forge/2a6764b1-b1e8-46df-92e0-d4f100f5700d`. The tools are `search-decisions`,
+`explain-decision` and `check-conflict`. Guidance for agents is in [site/skill.md](site/skill.md).
+
+## Privacy
+
+Issue and decision text is sent to Groq, an outside company that runs the language model. Issues with a
+security level, restricted comments and restricted pages are not sent. Decisions, results and settings
+stay in Forge storage. People see a decision's content only if they can open its source.
+Details: [privacy page](https://overruled-henna.vercel.app/privacy.html).
+
+## Limits
+
+- The evaluation is small and synthetic. It compares versions of the app; it doesn't predict accuracy on
+  your issues.
+- Overruled only knows decisions that someone recorded and confirmed.
+- It finds candidates by shared names and words, so it can miss a decision phrased very differently. It
+  reads at most five decisions and about 4,000 characters per issue, and says so when it stops short.
+- The text rules for "not", "out of scope" and similar are written for English.
+- Every install shares one free daily allowance of model calls.
 
 ## Repository
 
 | Path | What it is |
 |---|---|
-| `app/` | The Forge app: manifest, engine, Forge layer, UI Kit frontend, demo data |
-| `eval/` | Labelled cases, the lock file and the eval harness (planned) |
-| `site/` | The static project page and `skill.md` for agents |
-| `docs/` | Architecture and copy |
+| `app/` | The Forge app: manifest, engine, Forge layer, UI Kit screens, demo data |
+| `eval/` | Labelled cases, lock file, harness and results |
+| `site/` | Project page and `skill.md` |
+| `docs/` | Architecture |
 
-## Project page
-
-`site/` is plain HTML, CSS and a small script. There is no build step, no dependency, no analytics,
-and nothing loads from another domain.
-
-Run it locally:
+Run the tests with Node 22 or later, after `npm install` in `app/`:
 
 ```sh
-python3 -m http.server 8000 --directory site
+node --test "app/src/**/*.test.js" "eval/**/*.test.mjs"
 ```
-
-Deploy on Vercel Hobby: create a project from this repository, set **Root Directory** to `site`,
-set **Framework Preset** to Other, and leave the build command empty. `site/vercel.json` sets the
-security headers.
-
-The evaluation section reads `site/data/eval-results.json`, which the eval script copies in after the
-held-out run. Until that file exists, the section says "Not yet run". The page shows only numbers
-from that file.
-
-## Testing steps for judges
-
-The install link is not published yet. Once it is:
-
-1. Install Overruled on your Jira site.
-2. Open **Overruled** from the Apps menu and go to **Settings**.
-3. Pick a project where the app can create issues and click **Load demo data**. This makes no model
-   calls. All demo names, services and decisions are synthetic.
-4. Create an issue with summary `Billing service reads directly from the Orders database` and
-   description `For faster reporting, the Billing service will read directly from the Orders database.`
-   Expect **Conflict**.
-5. Create an issue with summary `Add a read replica for the Orders database` and description
-   `Add a read replica for the Orders database.` Expect **Related but not proven** and no comment.
-6. In Rovo chat, ask the Overruled agent: `Why do services not share databases?`
-7. On the Overruled page, open the **Eval** tab.
-8. For MCP, see below.
-
-## MCP
-
-External MCP access is off by default. A site or org admin enables it in Atlassian Administration >
-Apps > Sites > (site) > Connected apps for Overruled. Endpoint
-`https://mcp.atlassian.com/forge/2a6764b1-b1e8-46df-92e0-d4f100f5700d`, OAuth consent in the client.
-
-Planned tools: `search_decisions`, `explain_decision`, `check_conflict`. Agent guidance is in
-[site/skill.md](site/skill.md). A `none` result with `abstained: true` means no proof either way, not
-permission.
-
-## Privacy
-
-Issue text and decision text are sent to Groq, a third-party model provider, to extract decisions and
-check new work. Text passed to `check_conflict` is handled the same way. Decisions, findings,
-feedback and settings are stored in Forge storage. Do not install Overruled on a site whose content
-you are not allowed to send to Groq.
-
-## Limits
-
-- Demo data and the eval set are small and synthetic. They do not show production accuracy.
-- Overruled knows only decisions that were captured and confirmed.
-- Retrieval uses tags and keyword overlap, so a decision phrased very differently can be missed.
-- Decisions come from Jira only.
-- All installs share one model quota.
 
 ---
 
-Overruled is an independent hackathon entry, not affiliated with Atlassian. Jira and Confluence are
-trademarks of Atlassian.
+An independent hackathon entry, not affiliated with Atlassian. Jira and Confluence are trademarks of
+Atlassian.
