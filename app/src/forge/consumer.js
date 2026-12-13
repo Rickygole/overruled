@@ -10,7 +10,7 @@ import { extractComment, extractPage, failJob } from './capture.js';
 import { reconcile } from './reconcile.js';
 import { corpusDecisions } from './corpus.js';
 import * as store from './store.js';
-import { REVIEW_LABEL, isFreshCheck, todayOf } from './pure.js';
+import { REVIEW_LABEL, SECURED_ISSUE, isFreshCheck, todayOf } from './pure.js';
 
 export async function consume(event) {
   const job = event.body;
@@ -60,6 +60,11 @@ async function check(issueKey, retried) {
       await store.clearPending(issueKey);
       return;
     }
+    if (issue.securityLevel) {
+      await store.clearPending(issueKey);
+      await store.putCheck(issueKey, errorResult(issueKey, decisionsVersion, SECURED_ISSUE));
+      return;
+    }
     const [decisions, settings, prior] = await Promise.all([
       store.getDecisions(),
       store.getSettings(),
@@ -70,7 +75,7 @@ async function check(issueKey, retried) {
     const activeIds = new Set(decisions.filter((d) => effectiveStatus(d, today) === 'active').map((d) => d.id));
 
     let result = prior;
-    if (!isFreshCheck(prior, { contentHash: contentHash(issue.item), decisionsVersion, activeIds })) {
+    if (!isFreshCheck(prior, { contentHash: contentHash(issue.item), decisionsVersion, activeIds, promptVersion: PROMPT_VERSION })) {
       result = await checkItem(issue.item, decisions, getLlm(), {
         threshold: settings.threshold,
         today,
@@ -80,6 +85,8 @@ async function check(issueKey, retried) {
       await store.putCheck(issueKey, result);
     }
     await store.clearPending(issueKey);
+    // Someone may check an issue by hand in a project nobody watches. Answer, but write nothing there.
+    if (!settings.watchedProjects.includes(issue.projectKey)) return;
     await reconcile(issueKey, result, context).catch((error) => {
       // The result is stored and shown in the panel. The next event retries the comment and label.
       console.error(`Could not update ${issueKey}`, error.message);
@@ -88,7 +95,7 @@ async function check(issueKey, retried) {
     await store.clearPending(issueKey);
     if (error instanceof HttpError && error.status === 404) return; // issue deleted or not visible to the app
     console.error(`Check of ${issueKey} failed`, error.message);
-    await store.putCheck(issueKey, errorResult(issueKey, decisionsVersion, error.message));
+    await store.putCheck(issueKey, errorResult(issueKey, decisionsVersion, 'The check could not be completed. Try again.'));
   }
 }
 
