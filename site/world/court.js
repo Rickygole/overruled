@@ -1,6 +1,7 @@
 // The title and the courtroom. Everything here lives around x = 0.
 import * as T from '../vendor/three.js';
-import { INK, WHITE, RED, BLUE, WOOD, calm, clamp, lerp, ease, pop, damp, mesh, box, rod, group, card, dispose, gavel, robot, letter, sound } from './kit.js';
+import { INK, WHITE, RED, BLUE, WOOD, calm, clamp, lerp, ease, pop, damp, mat, mesh, box, rod, group, card, dispose, gavel, robot, letter, sound } from './kit.js';
+import { arcade } from './arcade.js';
 
 const LETTER = 2.28, CAP = LETTER * 0.7;
 
@@ -14,7 +15,7 @@ export function court(scene, glyphs, pieces) {
 
   const word = group(root);
   const letters = [...'OVERRULED'].map((c, i) => {
-    const m = mesh(letter(glyphs[c], LETTER, 0.95), INK, word);
+    const m = mesh(letter(glyphs[c], LETTER, 1.15), [mat(WHITE), mat(INK)], word);
     return { m, w: glyphs[c].w * LETTER * 0.97, y: calm ? 0 : 9 + i * 1.5, vy: 0, rz: calm ? 0 : (i % 2 ? 0.5 : -0.5), vz: 0, rx: 0, vx: 0, s: 1, vs: 0, base: 0, x: 0, landed: calm };
   });
 
@@ -25,7 +26,7 @@ export function court(scene, glyphs, pieces) {
       let x = -letters.slice(a, b).reduce((s, l) => s + l.w, 0) / 2;
       for (const l of letters.slice(a, b)) { l.x = x + l.w / 2; l.base = y; x += l.w; }
     }
-    bench.scale.x = portrait ? 0.5 : 1;
+    play.tall = portrait;
   }
 
   function knock(x, y, force = 1) {
@@ -72,14 +73,7 @@ export function court(scene, glyphs, pieces) {
     });
   }
 
-  // ---------- the bench ----------
-
-  const bench = group(root, 0, -4, 0);
-  mesh(box(13.4, 1.15, 2.2, 0.16), INK, bench, 0, 0.57, 0);
-  mesh(box(13.8, 0.16, 2.5, 0.07), WOOD, bench, 0, 1.14, 0);
-  const block = group(root, 0, -4, 2.5);
-  mesh(box(5, 0.35, 1.8, 0.12), WOOD, block, 0.4, 0.17, 0);
-  mesh(rod(0.75, 0.16), INK, block, -0.35, 0.42, 0);
+  const play = arcade(root, pieces);
 
   // ---------- the gavel and how it strikes ----------
 
@@ -119,84 +113,14 @@ export function court(scene, glyphs, pieces) {
     hammer.scale.setScalar(damp(s, aim.s, 8, dt));
   }
 
-  // ---------- the two cards of a round ----------
-
-  let ticket = null, rule = null;
-  const leaving = [];
-  const spots = () => (tall
-    ? { w: 5.5, h: 4, t: [0, 7.62], r: [0, 3.36] }
-    : { w: 6, h: 3.8, t: [-3.2, 3.2], r: [3.2, 3.2] });
-
-  function deal(t) {
-    clear();
-    const s = spots();
-    const size = tall ? 70 : 62;
-    ticket = card(root, { w: s.w, h: s.h, head: 'Ticket', band: '#2457ff', title: t.summary, body: t.description, size, px: 1200 });
-    rule = card(root, { w: s.w, h: s.h, head: `Rule, approved by ${t.decision.approver}`, title: t.decision.statement, size, px: 1200, tag: t.lapsed });
-    ticket.userData.t = 0;
-    rule.userData.t = 0;
-    ticket.position.set(-18, 2, -4);
-    rule.position.set(s.r[0], 16, 0);
-    sound.slide();
-  }
-
-  function clear() {
-    for (const c of [ticket, rule, ...leaving.splice(0)]) if (c) dispose(c);
-    ticket = rule = null;
-  }
-
-  function moveCards(dt, time, pointer) {
-    const s = spots();
-    if (ticket) {
-      const u = ticket.userData; u.t += dt;
-      const k = calm ? 1 : ease(u.t, 0, 0.62);
-      ticket.position.set(lerp(-15, s.t[0], k), lerp(2, s.t[1], k) + Math.sin(k * Math.PI) * 1.5, lerp(-4, 0, k));
-      ticket.rotation.set(0, lerp(-1.5, pointer.x * 0.05, k), Math.sin(k * Math.PI) * -0.25);
-    }
-    if (rule) {
-      const u = rule.userData; u.t += dt;
-      const k = calm ? 1 : pop(u.t, 0.3, 0.8);
-      rule.position.set(s.r[0], lerp(16, s.r[1], k), 0);
-      rule.rotation.set(0, pointer.x * 0.05, (1 - k) * 0.3);
-    }
-    for (const c of [...leaving]) {
-      const u = c.userData; u.t += dt;
-      const k = ease(u.t, 0, 0.5);
-      c.position.set(lerp(u.x, 2, k) + Math.max(0, u.t - 0.5) * 22, lerp(u.y, 3.1, k) + Math.sin(k * Math.PI) * 1.8, lerp(0, -4.4, k));
-      c.rotation.set(0, k * -0.35, Math.sin(k * Math.PI) * 0.2);
-      if (u.t > 1.6 || calm) { leaving.splice(leaving.indexOf(c), 1); dispose(c); }
-    }
-  }
-
-  function overrule(then) {
-    const c = ticket;
-    if (!c) return;
-    strike(c.position.x, c.position.y + 0.4, 0.7, () => {
-      pieces.shatter(c);
-      ring(c.position.x, c.position.y);
-      ticket = null;
-      dispose(c);
-      then();
-    });
-  }
-
-  function pass(then) {
-    if (!ticket) return;
-    Object.assign(ticket.userData, { t: 0, x: ticket.position.x, y: ticket.position.y });
-    leaving.push(ticket);
-    ticket = null;
-    sound.slide();
-    setTimeout(then, calm ? 0 : 420);
-  }
-
   // ---------- a ring of force on each hit ----------
 
   const wave = new T.Mesh(new T.RingGeometry(0.86, 1, 64), new T.MeshBasicMaterial({ color: WHITE, transparent: true, side: T.DoubleSide, depthWrite: false }));
   wave.visible = false;
   root.add(wave);
   let waveT = 1;
-  function ring(x, y, flat = false) {
-    wave.position.set(x, y, flat ? 0.9 : 0.5);
+  function ring(x, y, flat = false, z = 0.5) {
+    wave.position.set(x, y, flat ? 0.9 : z);
     wave.rotation.x = flat ? -Math.PI / 2 : 0;
     waveT = 0;
   }
@@ -210,14 +134,16 @@ export function court(scene, glyphs, pieces) {
   function crown(scores) {
     pillars.forEach((p) => dispose(p.g));
     podiumT = 0;
-    const colors = [RED, BLUE, WHITE];
+    const colors = scores.length > 2 ? [RED, BLUE, WHITE] : [WHITE, BLUE];
+    const gap = 4.6;
     pillars = scores.map((s, i) => {
-      const height = 1.3 + (s.right / s.of) * 3;
-      const g = group(podium, (i - 1) * 3.5, -height - 1, 0);
-      mesh(box(3, height, 3, 0.16), colors[i], g, 0, height / 2, 0);
-      const plate = card(g, { w: 2.6, h: 1.05, title: s.name, body: `${s.right} of ${s.of}`, px: 640, size: 150, middle: true });
+      const height = 1.5 + (s.right / s.of) * 3;
+      const x = (i - (scores.length - 1) / 2) * gap;
+      const g = group(podium, x, -height - 1, 0);
+      mesh(box(4, height, 3, 0.16), colors[i], g, 0, height / 2, 0);
+      const plate = card(g, { w: 3.6, h: 1.25, title: s.name, body: `${s.right} of ${s.of} caught`, px: 800, size: 112, middle: true });
       plate.position.set(0, height - 0.75, 1.55);
-      return { g, height };
+      return { g, height, x };
     });
     podium.visible = true;
   }
@@ -233,7 +159,7 @@ export function court(scene, glyphs, pieces) {
     podium.position.y = 0;
     pillars.forEach((p, i) => { p.g.position.y = lerp(-p.height - 1, 0, calm ? 1 : pop(podiumT, 0.25 + i * 0.28, 0.95 + i * 0.28)); });
     const b = pillars[1];
-    bot.position.set(0, b.g.position.y + b.height, 0);
+    bot.position.set(b.x, b.g.position.y + b.height, 0);
     bot.userData.pose({ time, carry: 0.5 + Math.sin(time * 5) * 0.5, happy: 1 });
   }
 
@@ -242,22 +168,30 @@ export function court(scene, glyphs, pieces) {
   layout(false);
 
   return {
-    root, layout, load, deal, clear, overrule, pass, crown,
+    root, layout, load, crown, play,
     get shake() { return shake; },
-    set mode(m) { mode = m; if (m !== 'game') clear(); },
+    tone: 0xffe71f,
+    set mode(m) { mode = m; play.on = m === 'game'; },
     get mode() { return mode; },
     /** On the title, a click brings the gavel down wherever you point. */
     slam(x) {
       const row = tall ? CAP * 2 + 0.16 : CAP;
       return strike(x, row, 0, () => { knock(x, row); ring(x, 0.1, true); pieces.confetti(x, row, 0.6, 22, [WHITE, RED, INK]); });
     },
+    /** In the game, the gavel lands on one ticket. False while it is still in the air. */
+    hit(l, then) {
+      const p = l.c.position;
+      const went = strike(p.x, p.y + 0.5, p.z + 0.5, () => { ring(p.x, p.y, false, p.z + 0.4); play.smash(l); then(); });
+      if (went) l.struck = true;
+      return went;
+    },
     celebrate() {
       const p = pillars[0];
-      strike(-3.5, p.height, 0, () => pieces.confetti(-3.5, p.height + 0.4, 0.8, 110));
+      strike(p.x, p.height, 0, () => pieces.confetti(p.x, p.height + 0.4, 0.8, 110));
     },
     shot() {
-      if (mode === 'game') return tall ? { at: [0, 4.75, 0], w: 5.9, h: 12.9, dir: [0, 0.1, 1] } : { at: [0, 2.72, 0], w: 12.9, h: 7.3, dir: [0, 0.14, 1] };
-      if (mode === 'end') return tall ? { at: [0, 3.2, 0], w: 11, h: 9, dir: [0.15, 0.3, 1], shift: [0, -0.24] } : { at: [0, 3.1, 0], w: 18, h: 9.8, dir: [-0.25, 0.3, 1], shift: [-0.2, 0] };
+      if (mode === 'game') return tall ? { at: [0.6, 5.1, -4.4], w: 9.3, h: 14.6, dir: [0, 0.1, 1] } : { at: [0, 4.15, -4.4], w: 18.4, h: 10.4, dir: [0, 0.13, 1] };
+      if (mode === 'end') return tall ? { at: [0, 3.9, 0], w: 11.5, h: 9, dir: [0.15, 0.2, 1], shift: [0, -0.3] } : { at: [0, 4, 0], w: 19, h: 11.4, dir: [-0.25, 0.2, 1], shift: [-0.2, 0] };
       return tall ? { at: [0, 2.2, 0], w: 8.6, h: 13.5, dir: [0.05, 0.22, 1], shift: [0, -0.04] } : { at: [0, 2.75, 0], w: 15.4, h: 9.6, dir: [0.05, 0.2, 1] };
     },
     update(dt, time, pointer) {
@@ -266,22 +200,21 @@ export function court(scene, glyphs, pieces) {
       word.position.y = damp(word.position.y, title ? 0 : -5.5, 5, dt);
       word.visible = word.position.y > -5.3;
       belt.position.y = damp(belt.position.y, mode === 'end' ? -6 : 0, 5, dt);
-      const up = mode === 'game' ? 0 : -4;
-      bench.position.y = damp(bench.position.y, up, 6, dt);
-      block.position.y = damp(block.position.y, up, 6, dt);
-      bench.visible = block.visible = bench.position.y > -3.8;
 
       if (title) Object.assign(aim, { x: clamp(pointer.wx, tall ? -3.4 : -6.5, tall ? 3.4 : 6.5) + reach, y: (tall ? CAP * 2 : CAP) + half + 0.9, z: 0, r: -0.62, s: 1 });
-      else if (mode === 'game') Object.assign(aim, { x: -0.35 + reach * 0.58, y: 0.5 + half * 0.58, z: 2.5, r: 0, s: 0.58 });
-      else Object.assign(aim, { x: -3.5 + reach, y: 8.2, z: 0, r: -0.5, s: 1 });
+      else if (mode === 'game') {
+        const t = play.aimed;
+        const s = 0.5;
+        Object.assign(aim, { x: (t ? t.x : clamp(pointer.wx, tall ? -3 : -7, tall ? 2 : 5)) + reach * s, y: play.top + half * s + 0.5, z: -3.4, r: -0.42, s });
+      } else Object.assign(aim, { x: (pillars[0]?.x ?? 0) + reach, y: 8.2, z: 0, r: -0.5, s: 1 });
 
-      const roll = calm ? 0 : dt * 1.7;
+      const roll = calm && title ? 0 : dt * 1.7;
       ribs.forEach((r) => { r.position.x += roll; if (r.position.x > 35) r.position.x -= 72; });
-      riders.forEach((r) => { r.position.x += roll; if (r.position.x > 34) r.position.x -= riders.length * 6.2; });
+      riders.forEach((r) => { r.visible = title; r.position.x += roll; if (r.position.x > 34) r.position.x -= riders.length * 6.2; });
 
       moveLetters(Math.min(dt, 0.03));
       moveHammer(dt, time);
-      moveCards(dt, time, pointer);
+      play.update(dt, time);
       movePodium(dt, time);
 
       waveT += dt * 2.6;

@@ -55,9 +55,9 @@ export function journey(scene, runs) {
   for (const x of [-6.3, 6.3]) mesh(box(0.26, 6.6, 1.6, 0.08), WOOD, shelf, x, 3.3, 0);
   // The app looked at four decisions for the first ticket. Each one is pulled off a shelf.
   const pulled = [[-4.4, 1], [-1.5, 2], [1.4, 0], [4.3, 1]].map(([x, row], i) => {
-    const c = card(root, { w: 2.5, h: 1.7, head: 'Rule', headScale: 1.9, title: '', px: 500, size: 90 });
+    const c = card(root, { w: 2.9, h: 1.9, head: 'Rule', headScale: 1.7, title: '', px: 600, size: 92 });
     c.userData.home = [SHELF + x, 1.3 + row * 2];
-    c.userData.out = [SHELF - 2.9 + i * 2.35, 5.3];
+    c.userData.out = [[SHELF - 3.1, 5.7], [SHELF + 0.15, 5.7], [SHELF + 3.4, 5.7], [SHELF + 3.4, 3.4]][i];
     return c;
   });
 
@@ -166,7 +166,7 @@ export function journey(scene, runs) {
       plan.position.copy(p);
       size = lerp(1, 0.12, ease(s, 1.22, 1.5)) * (1 - ease(s, 1.5, 1.6));
     } else if (s < 3) {
-      const p = path([[2, SHELF, 9, 1], [2.22, SHELF, 2.5, 0.8], [2.8, SHELF, 2.5, 0.8], [3, GATE - 2.6, 2.4, 0, 2.5]], s);
+      const p = path([[2, SHELF, 9, 1], [2.22, SHELF - 1, 2.4, 0.8], [2.8, SHELF - 1, 2.4, 0.8], [3, GATE - 2.6, 2.4, 0, 2.5]], s);
       plan.position.copy(p);
       size = lerp(1, 0.62, ease(s, 2.82, 3));
     } else if (s < 4) {
@@ -248,14 +248,14 @@ export function journey(scene, runs) {
   const shots = (tall) => (tall ? [
     { at: [DESK + 0.75, 3, 0], w: 7.8, h: 8, dir: [0.12, 0.2, 1] },
     { at: [BOOTH + 1.7, 3.2, 0], w: 8, h: 8.4, dir: [-0.25, 0.2, 1] },
-    { at: [SHELF, 3.6, -1], w: 12, h: 9, dir: [0, 0.16, 1] },
+    { at: [SHELF, 3.6, -1], w: 12.6, h: 9, dir: [0, 0.16, 1] },
     { at: [0, 3, 0], w: 8, h: 8, dir: [-0.5, 0.36, 1], ride: true },
     { at: [COURT, 4, 0], w: 10.6, h: 9, dir: [0.1, 0.14, 1] },
     { at: [HOME + 1.6, 2.1, 0], w: 9.6, h: 8.6, dir: [0.12, 0.18, 1] },
   ] : [
     { at: [DESK + 0.9, 3.2, 0], w: 8.4, h: 8, dir: [0.35, 0.2, 1] },
     { at: [BOOTH + 1.7, 3.4, 0], w: 9, h: 8.4, dir: [-0.35, 0.2, 1] },
-    { at: [SHELF + 0.4, 3.5, -1], w: 13.6, h: 9, dir: [0.12, 0.16, 1] },
+    { at: [SHELF + 0.6, 3.7, -1], w: 17, h: 9.8, dir: [0.1, 0.16, 1] },
     { at: [0, 3.1, 0], w: 12, h: 8.6, dir: [-0.5, 0.36, 1], ride: true },
     { at: [COURT, 4, 0], w: 11.4, h: 9.6, dir: [0.16, 0.14, 1] },
     { at: [HOME + 1.8, 3.4, 0], w: 9.4, h: 8.8, dir: [0.3, 0.2, 1] },

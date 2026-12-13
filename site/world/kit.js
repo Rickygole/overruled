@@ -13,7 +13,7 @@ export const pop = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t =
 export const damp = (now, to, speed, dt) => (calm ? to : lerp(now, to, 1 - Math.exp(-speed * dt)));
 
 const cache = new Map();
-export function mat(color, roughness = 0.62) {
+export function mat(color, roughness = 0.42) {
   const key = `${color}-${roughness}`;
   if (!cache.has(key)) cache.set(key, new T.MeshStandardMaterial({ color, roughness }));
   return cache.get(key);
@@ -73,7 +73,7 @@ function paint(canvas, o) {
     ctx.fillText(o.head, pad, bar / 2 + 2 * px);
     top = bar + pad * 0.75;
   }
-  const foot = o.tag ? 96 * px : 0;
+  const foot = o.tag ? 96 * px * (o.tagScale ?? 1) : 0;
   const room = H - top - pad * 0.7 - foot;
   let size = (o.size ?? 66) * px, title, body, tl, bl, total;
   for (; ; size *= 0.94) {
@@ -102,7 +102,7 @@ function paint(canvas, o) {
     ctx.fillStyle = o.tagFill ?? '#e3171f';
     ctx.fillRect(0, H - foot, W, foot);
     ctx.fillStyle = '#fff';
-    ctx.font = `750 ${42 * px}px ${FONT}`;
+    ctx.font = `750 ${42 * px * (o.tagScale ?? 1)}px ${FONT}`;
     ctx.textBaseline = 'middle';
     ctx.fillText(o.tag, pad, H - foot / 2 + 2 * px);
   }
@@ -354,6 +354,7 @@ export const sound = {
     o.stop(t + time);
   },
   knock() { this.note(190, 45, 0.22, 0.5, 'triangle'); this.note(900, 120, 0.05, 0.16, 'square'); },
+  crash() { this.note(140, 38, 0.6, 0.4, 'sawtooth'); this.note(90, 30, 0.8, 0.4, 'triangle', 0.05); },
   slide() { this.note(300, 520, 0.14, 0.07); },
   right() { this.note(520, 520, 0.12, 0.12); this.note(780, 780, 0.2, 0.12, 'sine', 0.1); },
   wrong() { this.note(210, 120, 0.35, 0.14, 'sawtooth'); },

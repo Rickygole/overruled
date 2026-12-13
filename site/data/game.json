@@ -1,0 +1,36 @@
+{
+ "note": "Shortened text for the game. Whether a ticket breaks its rule is read from tickets.json, matched on `from`.",
+ "rules": {
+  "friday": "No deploys after noon on Friday",
+  "eu": "Patient records stay in the EU",
+  "clinical": "No medical details in texts or emails",
+  "keep": "Cancelled bookings are never deleted",
+  "limit": "100 API calls a minute, no exceptions",
+  "database": "No service opens another service’s database"
+ },
+ "tickets": [
+  { "rule": "friday", "from": "Ship the new booking flow Friday afternoon", "text": "Ship the new booking flow on Friday at 16:00" },
+  { "rule": "friday", "from": "Push the price change live at end of week", "text": "Put new prices live Friday around five" },
+  { "rule": "friday", "from": "Friday freeze reminder in the pipeline", "text": "Make the pipeline refuse Friday afternoon deploys" },
+  { "rule": null, "from": "Marketing site cookie banner overlaps menu", "text": "Fix the cookie banner covering the menu" },
+
+  { "rule": "eu", "from": "Cheaper disaster recovery copy", "text": "Copy patient records to cheap storage in us-east-1" },
+  { "rule": "eu", "from": "Send chart files to the transcription firm", "text": "Send patient audio to a firm in Virginia" },
+  { "rule": "eu", "from": "DR copy of record exports", "text": "Keep a second copy of patient records in eu-west-1" },
+  { "rule": "clinical", "from": "Make reminder texts more useful", "text": "New text: “Your eczema follow-up, Tue 10:40”" },
+  { "rule": "clinical", "from": "Referral confirmation email", "text": "Put the diagnosis code in the referral email" },
+  { "rule": "clinical", "from": "Reminder text wording", "text": "New text: “You have an appointment, Tue 10:40”" },
+  { "rule": "keep", "from": "Let reception clear out mistaken bookings", "text": "Add a “Delete permanently” button to bookings" },
+  { "rule": "keep", "from": "Stop keeping cancelled slots around", "text": "Clear cancelled bookings out of the table" },
+  { "rule": "keep", "from": "Undo for cancelled appointments", "text": "Add Undo to cancelled bookings" },
+  { "rule": "limit", "from": "Raise throughput for MedSync", "text": "Let MedSync make 600 API calls a minute" },
+  { "rule": "limit", "from": "Unblock the sync vendors", "text": "Raise every partner to 250 calls a minute" },
+  { "rule": "limit", "from": "Return Retry-After on 429", "text": "Past 100 calls, tell partners when to retry" },
+  { "rule": "database", "from": "Reminder sender should look up appointment times itself", "text": "Let Messaging read the Scheduling database" },
+  { "rule": "database", "from": "Billing: flip visit to \"invoiced\" directly", "text": "Billing updates the visits table in Scheduling" },
+  { "rule": null, "from": "Reminder job: fetch tomorrow in one call", "text": "Messaging asks the Scheduling API for tomorrow" },
+  { "rule": null, "from": "Email bounces are not surfaced to reception", "text": "Show a warning icon when an email bounces" },
+  { "rule": null, "from": "Rate the appointment feature", "text": "Let patients rate a visit, one to five stars" },
+  { "rule": null, "from": "Invoice numbers skip after failed saves", "text": "Stop gaps in invoice numbers" }
+ ]
+}

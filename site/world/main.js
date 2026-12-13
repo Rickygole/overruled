@@ -4,6 +4,7 @@ import { calm, clamp, lerp, ease, damp, setSharp, Pieces, sound } from './kit.js
 import { court } from './court.js';
 import { journey } from './journey.js';
 import { game } from './game.js';
+import { building, lights } from './set.js';
 
 const html = document.documentElement;
 const top = document.querySelector('[data-court]');
@@ -19,8 +20,8 @@ async function open() {
     gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch { flat(); return; }
 
-  const [glyphs, tickets, demo] = await Promise.all([
-    json('data/letters.json'), json('data/tickets.json'), json('data/demo.json'),
+  const [glyphs, tickets, demo, arcade] = await Promise.all([
+    json('data/letters.json'), json('data/tickets.json'), json('data/demo.json'), json('data/game.json'),
     document.fonts.load('800 40px "Schibsted Grotesk"'),
   ]);
 
@@ -32,24 +33,17 @@ async function open() {
   const sky = new T.Color(0xffe71f);
   scene.background = sky;
   const camera = new T.PerspectiveCamera(32, 1, 0.5, 260);
-  scene.add(new T.HemisphereLight(0xffffff, 0xffe9c4, 2.1));
-  const sun = new T.DirectionalLight(0xffffff, 2.3);
+  scene.add(new T.HemisphereLight(0xffffff, 0xffe9c4, 0.75));
+  const sun = new T.DirectionalLight(0xfff6e6, 2.5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 15, bottom: -9, near: 1, far: 70 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const ground = new T.Mesh(new T.PlaneGeometry(600, 300), new T.ShadowMaterial({ opacity: 0.2 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.x = 75;
-  ground.receiveShadow = true;
-  // The ground is only a shadow, so this hides whatever sinks below it.
-  const floor = new T.Mesh(ground.geometry, new T.MeshBasicMaterial({ colorWrite: false }));
-  floor.rotation.copy(ground.rotation);
-  floor.position.set(75, -0.03, 0);
-  floor.renderOrder = -1;
-  scene.add(ground, floor);
+  scene.environment = lights(gl);
+  scene.environmentIntensity = 0.75;
+  const around = building(scene);
 
   const pieces = new Pieces(scene);
   const hall = court(scene, glyphs, pieces);
@@ -103,15 +97,22 @@ async function open() {
     const px = calm ? 0 : pointer.x * 0.35, py = calm ? 0 : pointer.y * 0.2;
     camera.position.set(view.from[0] + px + Math.sin(time * 71) * q, view.from[1] + py + Math.sin(time * 93) * q, view.from[2]);
     camera.lookAt(...view.at);
+    far = Math.hypot(...view.from.map((v, i) => v - view.at[i]));
     camera.setViewOffset(wide, high, wide * view.shift[0], -high * view.shift[1], wide, high);
     pointer.wx = pointer.x * tan * camera.aspect * Math.hypot(...home.from.map((v, i) => v - home.at[i]));
   }
 
+  const look = new T.Vector3();
+  let far = 20;
   const a = new T.Color(), b = new T.Color();
-  function paintSky() {
+  const tone = new T.Color(hall.tone), next = new T.Color();
+  function paintSky(dt) {
+    tone.lerp(next.setHex(hall.tone), calm ? 1 : 1 - Math.exp(-5 * dt));
     const i = clamp(Math.floor(s), 0, 5);
     a.setHex(trip.ground(i)); b.setHex(trip.ground(Math.min(5, i + 1)));
     sky.copy(a).lerp(b, ease(s - i, i === 3 ? 0.88 : 0.7, 1));
+    if (down === 0) sky.copy(tone);
+    around.tint(sky, far);
   }
 
   // ---------- input ----------
@@ -129,7 +130,10 @@ async function open() {
     hall.slam(clamp(pointer.x * half, tall ? -3.6 : -7, tall ? 3.6 : 7));
   });
 
-  const play = game(top, hall, tickets.tickets, () => {});
+  const play = game(top, hall, arcade, tickets.tickets);
+  const aimAt = (e) => { move(e); if (hall.mode === 'game') play.point(hall.play.pick(pointer.x, pointer.y, camera)); };
+  top.addEventListener('pointermove', aimAt, { passive: true });
+  top.addEventListener('pointerdown', (e) => { if (hall.mode !== 'game' || e.target.closest('a, button, [data-card]')) return; aimAt(e); play.strike(); });
 
   document.querySelectorAll('[data-run]').forEach((btn) => btn.addEventListener('click', () => {
     trip.choose(Number(btn.dataset.run));
@@ -152,7 +156,6 @@ async function open() {
     return v;
   }
 
-  const look = new T.Vector3();
   let last = performance.now(), time = 0, first = true;
   const end = document.querySelector('[data-after]');
 
@@ -172,7 +175,7 @@ async function open() {
     if (trip.root.visible) trip.update(s, time);
     pieces.update(dt);
     aimCamera(dt, time);
-    paintSky();
+    paintSky(dt);
     const focus = down > 0.5 ? camera.position.x + (camera.getWorldDirection(look).x / -look.z) * camera.position.z : 0;
     sun.target.position.set(focus, 0, 0);
     sun.position.set(focus - 9, 22, 15);
