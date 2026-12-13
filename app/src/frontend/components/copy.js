@@ -32,21 +32,24 @@ export const GATES = [
  * The headline for a finding that stopped at a given check. This is the first thing a reader sees
  * in the "Related, not proven" state, so each one says what happened, not what the gate is called.
  * `decisionStatus` lets the status gate say whether the decision was replaced or is past review.
+ * None of them may claim more than the check showed: an unclear issue is "unclear", not "fine".
  */
-export function stopHeadline(stoppedBy, decisionStatus) {
-  switch (stoppedBy) {
+export function stopHeadline(finding, decisionStatus) {
+  switch (finding.stoppedBy) {
     case 'status':
       if (decisionStatus === 'superseded') return 'Not flagged: this decision has been replaced';
       if (decisionStatus === 'stale') return 'Not flagged: this decision is past its review date';
       return 'Not flagged: this decision is not active';
     case 'quotes':
-      return 'Not flagged: the quotes could not be found word for word';
+      return 'Not flagged: no exact quote proves a conflict';
     case 'label':
-      return 'Not flagged: the issue does not go against this decision';
+      return finding.label === 'ambiguous'
+        ? 'Not flagged: the issue does not say enough to tell'
+        : 'Not flagged: the issue appears to fit this decision';
     case 'confidence':
       return 'Not flagged: the model was not confident enough';
     case 'sharedTag':
-      return 'Not flagged: they are not about the same system';
+      return 'Not flagged: they name no specific system in common';
     case 'secondPass':
       return 'Not flagged: both can be true at the same time';
     default:
@@ -60,7 +63,7 @@ export const ERROR_TITLES = {
   quota: "Today's model limit is used up",
   bad_output: 'The model gave an answer that could not be read',
   http: 'The model could not be reached',
-  not_configured: 'The model is not set up on this site',
+  not_configured: 'The model is not set up',
 };
 
 /** Formats 'YYYY-MM-DD' (or an ISO timestamp) as "3 Mar 2026". Returns '' for empty input. */

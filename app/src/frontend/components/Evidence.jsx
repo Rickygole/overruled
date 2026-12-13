@@ -60,23 +60,25 @@ export function Quote({ label, text, missing, tone = 'neutral', footer, paraphra
  * The decision quote and the issue quote, side by side. The decision comes first (left) because it
  * is the evidence; the issue quote is what is being measured against it.
  *
- * - decision: a DecisionView (may be hidden: visible === false).
+ * - decision: a DecisionView. Hidden when visible === false, missing when it has been deleted.
  * - finding: the Finding from the check, which carries both quotes.
  * - conflict: true to mark the issue side as the one that breaks the decision.
  */
 export function EvidencePair({ decision, finding, conflict = false }) {
-  const hidden = decision && decision.visible === false;
+  const hidden = !decision || decision.visible === false;
   const evidence = pickEvidence(decision, finding.decisionQuote);
+  // When the model cited nothing, the decision's own recorded quote is still word for word.
+  const decisionText = finding.decisionQuote || (evidence && evidence.quote);
   return (
     <Inline space="space.200" alignBlock="start">
       <Box xcss={halfStyle}>
         <Quote
           label="The decision says"
-          text={hidden ? null : finding.decisionQuote}
+          text={hidden ? null : decisionText}
           missing={
             hidden
-              ? 'Hidden. This decision comes from a source you cannot open.'
-              : 'The model did not cite the decision.'
+              ? 'Hidden. You cannot open the source of this decision, or it was deleted.'
+              : 'No quote is recorded for this decision.'
           }
           footer={evidence && !hidden ? <SourceLink evidence={evidence} /> : null}
         />
@@ -89,7 +91,7 @@ export function EvidencePair({ decision, finding, conflict = false }) {
           missing={
             hidden
               ? 'Hidden, because it was compared with a decision you cannot open.'
-              : 'The model did not cite this issue.'
+              : 'No exact quote was found.'
           }
         />
       </Box>

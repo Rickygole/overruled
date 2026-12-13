@@ -10,7 +10,21 @@ export function StatusLozenge({ status }) {
 }
 
 /**
- * The six checks, each marked passed, stopped here, or not checked. This is how the panel shows
+ * What happened at one check. We only say "passed" when the engine recorded a pass: a finding can
+ * stop at a later check with an earlier one unmet (the model gives no quotes when it sees no
+ * conflict), and that earlier check must not be shown with a tick.
+ */
+function gateState(finding, key, index, stopIndex) {
+  if (index === stopIndex) return 'stopped';
+  const result = (finding.gates || {})[key];
+  const passed = result === true || result === 'pass';
+  // Shared systems are compared before the model is asked, so that result always stands.
+  if (stopIndex !== -1 && index > stopIndex && key !== 'sharedTag') return 'skipped';
+  return passed ? 'passed' : 'skipped';
+}
+
+/**
+ * The six checks, each marked passed, stopped here, or not needed. This is how the panel shows
  * *why* something was not flagged: the reader can see exactly which check said no.
  *
  * Each row's state is carried three ways: the icon shape (tick, cross, dash), the icon's spoken
@@ -21,14 +35,7 @@ export function GateList({ finding }) {
   return (
     <Stack space="space.075">
       {GATES.map((gate, i) => {
-        // Before the stopping check: passed. At it: stopped. After it: never ran.
-        let state = 'passed';
-        if (stopIndex !== -1 && i === stopIndex) state = 'stopped';
-        if (stopIndex !== -1 && i > stopIndex) state = 'skipped';
-        // A conflict that never needed the second pass (should not happen, but be honest if it does).
-        if (gate.key === 'secondPass' && finding.gates && finding.gates.secondPass === 'skipped' && state === 'passed') {
-          state = 'skipped';
-        }
+        const state = gateState(finding, gate.key, i, stopIndex);
         // Show the model's confidence next to the confidence check, but only if that check ran.
         const extra =
           gate.key === 'confidence' && finding.confidence != null && state !== 'skipped'
@@ -41,7 +48,7 @@ export function GateList({ finding }) {
             ) : state === 'stopped' ? (
               <Icon glyph="status-error" label="Stopped here" color="color.icon.danger" size="small" />
             ) : (
-              <Icon glyph="minus" label="Not checked" color="color.icon.subtle" size="small" />
+              <Icon glyph="minus" label="Not needed" color="color.icon.subtle" size="small" />
             )}
             <Text
               size="small"
@@ -50,8 +57,8 @@ export function GateList({ finding }) {
             >
               {gate.label}
               {extra}
-              {state === 'stopped' ? ' — not met, stopped here' : ''}
-              {state === 'skipped' ? ' — not checked' : ''}
+              {state === 'stopped' ? ' (not met, stopped here)' : ''}
+              {state === 'skipped' ? ' (not needed)' : ''}
             </Text>
           </Inline>
         );

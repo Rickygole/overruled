@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Box,
   Button,
+  ErrorMessage,
   Heading,
   HelperMessage,
   Inline,
@@ -44,10 +45,12 @@ const measure = xcss({ maxWidth: '640px' });
 // Number fields are short; a full-width box would suggest a longer answer than "12".
 const numberField = xcss({ width: '120px' });
 
-export function SettingsTab() {
+/** onDataChanged: called after the demo set is loaded or removed, so other tabs can refresh. */
+export function SettingsTab({ onDataChanged }) {
   const [settings, setSettings] = useState(null);
   const [quota, setQuota] = useState(null);
   const [modelConfigured, setModelConfigured] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(null);
   const [projects, setProjects] = useState([]);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -57,7 +60,9 @@ export function SettingsTab() {
   const load = async () => {
     setError(null);
     try {
-      const n = normalizeSettings(await getSettings());
+      const raw = await getSettings();
+      const n = normalizeSettings(raw);
+      setIsAdmin(raw.isAdmin);
       setSettings(n.settings);
       setQuota(n.quota);
       setModelConfigured(n.modelConfigured);
@@ -107,9 +112,7 @@ export function SettingsTab() {
     setSaving(true);
     setSaveError(null);
     try {
-      const n = normalizeSettings(await saveSettings(settings));
-      // Keep what we sent if the backend answers with something other than the settings.
-      if (n.settings && n.settings.watchedProjects) setSettings((s) => ({ ...s, ...n.settings }));
+      setSettings(normalizeSettings(await saveSettings(settings)).settings);
       setSaved(true);
     } catch (err) {
       setSaveError(err.message);
@@ -118,12 +121,13 @@ export function SettingsTab() {
     }
   };
 
+  const locked = isAdmin === false;
   const projectOptions = projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
   const watched = settings.watchedProjects.map(
     (key) => projectOptions.find((o) => o.value === key) || { label: key, value: key },
   );
-  const validMonths = Number.isInteger(settings.reviewMonths) && settings.reviewMonths >= 1;
-  const validBudget = Number.isInteger(settings.dailyCallBudget) && settings.dailyCallBudget >= 1;
+  const validMonths = Number.isInteger(settings.reviewMonths) && settings.reviewMonths >= 1 && settings.reviewMonths <= 60;
+  const validBudget = Number.isInteger(settings.dailyCallBudget) && settings.dailyCallBudget >= 0 && settings.dailyCallBudget <= 1000;
 
   return (
     <Stack space="space.600">
@@ -132,12 +136,14 @@ export function SettingsTab() {
           <Heading size="medium" as="h2">
             Checks
           </Heading>
+          {locked ? <Text>Only a Jira administrator can change these settings.</Text> : null}
 
           <Stack space="space.050">
             <Label labelFor="watched">Watched projects</Label>
             <Select
               inputId="watched"
               isMulti
+              isDisabled={locked}
               options={projectOptions}
               value={watched}
               placeholder="Choose projects"
@@ -153,6 +159,7 @@ export function SettingsTab() {
               min={0.5}
               max={0.95}
               step={0.05}
+              isDisabled={locked}
               value={settings.threshold}
               onChange={(v) => set({ threshold: Math.round(Number(v) * 100) / 100 })}
             />
@@ -168,9 +175,11 @@ export function SettingsTab() {
                 min={1}
                 value={String(settings.reviewMonths)}
                 isInvalid={!validMonths}
+                isDisabled={locked}
                 onChange={(e) => set({ reviewMonths: toInt(e.target.value) })}
               />
             </Box>
+            {validMonths ? null : <ErrorMessage>Enter a whole number from 1 to 60.</ErrorMessage>}
             <HelperMessage>
               After its review date a decision never causes a conflict. It shows as related, with a
               note to review it.
@@ -182,6 +191,7 @@ export function SettingsTab() {
               <Toggle
                 id="comment-on-conflict"
                 isChecked={settings.commentOnConflict}
+                isDisabled={locked}
                 onChange={(e) => set({ commentOnConflict: e.target.checked })}
               />
               <Label labelFor="comment-on-conflict">Comment on the issue when a conflict is found</Label>
@@ -195,12 +205,14 @@ export function SettingsTab() {
               <Textfield
                 id="budget"
                 type="number"
-                min={1}
+                min={0}
                 value={String(settings.dailyCallBudget)}
                 isInvalid={!validBudget}
+                isDisabled={locked}
                 onChange={(e) => set({ dailyCallBudget: toInt(e.target.value) })}
               />
             </Box>
+            {validBudget ? null : <ErrorMessage>Enter a whole number from 0 to 1000.</ErrorMessage>}
             <HelperMessage>
               {quota
                 ? `Used today: ${quota.calls} of ${quota.budget}. Past the limit, checks stop and say so.`
@@ -214,7 +226,7 @@ export function SettingsTab() {
             </SectionMessage>
           ) : null}
           <Inline space="space.150" alignBlock="center">
-            <LoadingButton appearance="primary" isLoading={saving} isDisabled={!validMonths || !validBudget} onClick={save}>
+            <LoadingButton appearance="primary" isLoading={saving} isDisabled={locked || !validMonths || !validBudget} onClick={save}>
               Save settings
             </LoadingButton>
             {saved ? <ValidMessage>Settings saved.</ValidMessage> : null}
@@ -222,7 +234,7 @@ export function SettingsTab() {
         </Stack>
       </Box>
 
-      <DemoSection />
+      <DemoSection isAdmin={isAdmin} onDataChanged={onDataChanged} />
 
       <Box xcss={measure}>
         <Stack space="space.100">
@@ -247,7 +259,7 @@ export function SettingsTab() {
 }
 
 /** Load or remove the demo set. */
-function DemoSection() {
+function DemoSection({ isAdmin, onDataChanged }) {
   const [status, setStatus] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -264,7 +276,6 @@ function DemoSection() {
   }, []);
 
   const loaded = Boolean(status && status.loaded);
-  const count = status && (Array.isArray(status.decisions) ? status.decisions.length : status.decisions);
 
   const remove = async () => {
     setRemoving(true);
@@ -274,6 +285,7 @@ function DemoSection() {
       setRemoved(res || {});
       setConfirming(false);
       refresh();
+      onDataChanged();
     } catch (err) {
       setRemoveError(err.message);
     } finally {
@@ -291,7 +303,7 @@ function DemoSection() {
           {loaded ? (
             <Text>
               Loaded{status.projectKey ? ` in ${status.projectKey}` : ''}
-              {typeof count === 'number' ? `: ${plural(count, 'decision')}` : ''}.
+              {`: ${plural(status.decisions, 'decision')}`}.
             </Text>
           ) : (
             <Text color="color.text.subtle">Not loaded. Load it to try Overruled without real decisions.</Text>
@@ -302,10 +314,14 @@ function DemoSection() {
           id="settings-demo-project"
           appearance="default"
           defaultProjectKey={status && status.projectKey}
-          onLoaded={refresh}
+          onLoaded={() => {
+            setRemoved(null);
+            refresh();
+            onDataChanged();
+          }}
         />
 
-        {loaded ? (
+        {loaded && isAdmin !== false ? (
           <Inline>
             <Button appearance="subtle" onClick={() => setConfirming(true)}>
               Remove demo data
@@ -316,14 +332,16 @@ function DemoSection() {
         {removed ? (
           <SectionMessage appearance="success" title="Demo decisions removed">
             <Text>
-              {removed.jqlUrl || removed.url ? (
+              {removed.issuesLeft ? (
                 <>
-                  The app may not delete issues here. <Link href={removed.jqlUrl || removed.url} openNewTab>Find the demo issues</Link> and delete them in Jira.
+                  {plural(removed.issuesLeft, 'demo issue')} could not be deleted.{' '}
+                  <Link href={`/issues/?jql=${encodeURIComponent(removed.jql)}`} openNewTab>
+                    Find them in Jira
+                  </Link>{' '}
+                  to delete them yourself.
                 </>
-              ) : removed.issuesDeleted ? (
-                `${plural(removed.issuesDeleted, 'demo issue')} deleted too.`
               ) : (
-                'Your own decisions were kept.'
+                'The demo issues were deleted too. Your own decisions were kept.'
               )}
             </Text>
           </SectionMessage>

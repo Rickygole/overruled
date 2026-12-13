@@ -29,11 +29,9 @@ const POLL_FOR_MS = 90000;
 
 // Plain names for the four systems compared in the ablation.
 const SYSTEM_NAMES = {
-  'keyword-only': 'Keyword overlap only',
-  keyword: 'Keyword overlap only',
-  'llm-only': 'Model only, no checks',
-  'llm-alone': 'Model only, no checks',
-  'no-second-pass': 'Overruled without the second check',
+  keywordOnly: 'Keyword overlap only',
+  llmAlone: 'Model only, no checks',
+  noSecondPass: 'Overruled without the second check',
   full: 'Overruled, full',
 };
 
@@ -97,8 +95,8 @@ function Results({ data }) {
     data.cases ? plural(data.cases, 'case') : null,
     data.model,
     data.promptVersion ? `prompt ${data.promptVersion}` : null,
-    data.commit ? `commit ${String(data.commit).slice(0, 7)}` : null,
-    data.runAt ? `run ${formatDate(data.runAt)}` : null,
+    data.gitSha ? `commit ${String(data.gitSha).slice(0, 7)}` : null,
+    data.date ? `run ${formatDate(data.date)}` : null,
   ].filter(Boolean);
 
   return (
@@ -107,8 +105,8 @@ function Results({ data }) {
         <Stack space="space.100">
           <Text>{facts.join(' · ')}</Text>
           <Text color="color.text.subtle">
-            {data.labelNote || 'All cases are synthetic and were labelled by one person.'} This is a
-            small test, not a measure of accuracy on your site. Errors are counted, never dropped.
+            {data.labelNote} This is a small test, not a measure of accuracy on your site. Errors are
+            counted, never dropped.
           </Text>
         </Stack>
       </Box>
@@ -129,9 +127,9 @@ function Results({ data }) {
           isHighlighted: s.name === 'full',
           cells: [
             { key: 'system', content: <Text weight={s.name === 'full' ? 'semibold' : 'regular'}>{SYSTEM_NAMES[s.name] || s.name}</Text> },
-            { key: 'precision', content: <Rate n={s.tp} d={s.tp + s.fp} /> },
-            { key: 'recall', content: <Rate n={s.tp} d={s.tp + s.fn} /> },
-            { key: 'ffr', content: <Rate n={s.fp} d={s.fp + s.tn} /> },
+            { key: 'precision', content: <Rate value={s.precision} n={s.tp} /> },
+            { key: 'recall', content: <Rate value={s.recall} n={s.tp} /> },
+            { key: 'ffr', content: <Rate value={s.falseFlagRate} n={s.fp - (s.wrongDecision || 0)} /> },
             { key: 'counts', content: <Text>{`${s.tp} / ${s.fp} / ${s.fn} / ${s.tn}`}</Text> },
             { key: 'errors', content: <Text>{String(s.errors)}</Text> },
           ],
@@ -154,11 +152,13 @@ function Results({ data }) {
   );
 }
 
-/** "92% (11 of 12)", or "n/a (0 of 0)" when there is nothing to divide. */
-function Rate({ n, d }) {
-  return (
-    <Text>{d === 0 ? 'n/a' : `${Math.round((n / d) * 100)}%`} ({n} of {d})</Text>
-  );
+/**
+ * "92% (11 of 12)". The rate comes from the eval script, so this table can never disagree with the
+ * published numbers. The total is worked back from it; a rate of zero has no total to work back.
+ */
+function Rate({ value, n }) {
+  if (value == null) return <Text>n/a</Text>;
+  return <Text>{`${Math.round(value * 100)}%${value > 0 ? ` (${n} of ${Math.round(n / value)})` : ''}`}</Text>;
 }
 
 /** Runs three bundled cases against the model now, and shows each one's expected and actual result. */
@@ -201,7 +201,11 @@ function LiveSample() {
     setStarting(true);
     setError(null);
     try {
-      await runLiveSample();
+      const res = await runLiveSample();
+      if (!res.queued) {
+        setError('A sample ran in the last minute. Wait a moment, then run it again.');
+        return;
+      }
       setSample((s) => ({ ...(s || normalizeLiveSample(null)), state: 'queued', results: [] }));
       setPollRun((n) => n + 1);
     } catch (err) {
@@ -221,8 +225,8 @@ function LiveSample() {
       </Inline>
       <Box xcss={measure}>
         <Text>
-          Runs 3 test cases against the model now, using the same code as the panel. It uses up to 6
-          of today's model calls. The results show here and are not added to the table above.
+          Runs the 3 demo tickets against the model now, using the same code as the panel. It uses up
+          to 6 of today's model calls. The results show here and are not added to the table above.
         </Text>
       </Box>
       <Inline>
@@ -247,14 +251,15 @@ function LiveSample() {
       ) : null}
       {sample && sample.state === 'error' && sample.error ? (
         <SectionMessage appearance="error" title="The live sample stopped">
-          <Text>{sample.error.message || String(sample.error)}</Text>
-          <Text>No result was guessed.</Text>
+          <Text>{sample.error.message} No result was guessed.</Text>
         </SectionMessage>
       ) : null}
       {sample && sample.state === 'done' && sample.results.length > 0 ? <SampleResults sample={sample} /> : null}
     </Stack>
   );
 }
+
+const STATE_WORDS = { conflict: 'Conflict', related: 'Related, not proven', none: 'Nothing found' };
 
 function SampleResults({ sample }) {
   const matched = sample.results.filter((r) => r.ok).length;
@@ -272,7 +277,7 @@ function SampleResults({ sample }) {
             <Icon glyph="status-error" label="Does not match" color="color.icon.danger" size="small" />
           )}
           <Text>
-            {r.id}: expected {r.expected}, got {r.got}
+            {r.title}: expected {STATE_WORDS[r.expected] || r.expected}, got {STATE_WORDS[r.got] || r.got}
             {r.ok ? '' : ' (does not match)'}
           </Text>
         </Inline>

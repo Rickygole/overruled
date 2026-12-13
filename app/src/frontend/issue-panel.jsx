@@ -60,15 +60,14 @@ const App = () => {
   const context = useProductContext();
   const projectKey = context && context.extension && context.extension.project && context.extension.project.key;
 
-  // The last getPanel response: { setup, checking, result, decisions, quotaExhausted }.
+  // The last getPanel response: { setup, checking, result, decisions, quotaExhausted, outdated,
+  // watched, dismissed, reviewTasks }.
   const [panel, setPanel] = useState(null);
   const [loadError, setLoadError] = useState(null);
   // Bumped whenever we start waiting for a new check, so polling restarts cleanly.
   const [pollRun, setPollRun] = useState(0);
   const [timedOut, setTimedOut] = useState(false);
   const [rechecking, setRechecking] = useState(false);
-  // Decision ids dismissed in this session, hidden straight away without waiting for the backend.
-  const [dismissedHere, setDismissedHere] = useState([]);
 
   const refresh = async () => {
     try {
@@ -149,7 +148,7 @@ const App = () => {
     );
   }
 
-  const view = chooseView(panel, dismissedHere);
+  const view = chooseView(panel);
   const result = panel.result;
   const decisions = panel.decisions || {};
 
@@ -170,16 +169,22 @@ const App = () => {
         </SectionMessage>
       ) : null}
 
+      {panel.outdated && result && !checking && view !== 'error' && view !== 'empty' ? (
+        <SectionMessage appearance="warning" title="This issue changed after it was checked">
+          <Text>The result below is for the earlier text. Check again to update it.</Text>
+        </SectionMessage>
+      ) : null}
+
       {view === 'empty' ? <EmptySite projectKey={projectKey} onLoaded={refresh} /> : null}
       {view === 'checking' ? <Checking timedOut={timedOut} onLookAgain={lookAgain} /> : null}
-      {view === 'unchecked' ? <NotChecked onCheck={checkAgain} busy={rechecking} /> : null}
+      {view === 'unchecked' ? <NotChecked watched={panel.watched} projectKey={projectKey} onCheck={checkAgain} busy={rechecking} /> : null}
       {view === 'error' ? <ErrorState result={result} onCheck={checkAgain} busy={rechecking} /> : null}
       {view === 'conflict' ? (
         <Conflict
           result={result}
           decisions={decisions}
-          dismissed={dismissedOf(panel, dismissedHere)}
-          onDismissed={(id) => setDismissedHere((ids) => [...ids, id])}
+          reviewTasks={panel.reviewTasks || {}}
+          dismissed={panel.dismissed || []}
           onChanged={refresh}
         />
       ) : null}
@@ -188,30 +193,28 @@ const App = () => {
       {view === 'none' ? <NothingFound result={result} /> : null}
 
       {result && view !== 'checking' && view !== 'error' && view !== 'empty' ? (
-        <Footer result={result} checking={checking} onCheck={checkAgain} busy={rechecking} />
+        <Footer result={result} checking={checking && !timedOut} onCheck={checkAgain} busy={rechecking} />
       ) : null}
     </Stack>
   );
 };
 
 /** Decides which state to show. Kept separate so the order of precedence is easy to read. */
-function chooseView(panel, dismissedHere) {
+function chooseView(panel) {
   if (panel.setup === 'no-decisions') return 'empty';
   const result = panel.result;
-  if (!result) return panel.checking ? 'checking' : 'unchecked';
+  // After "Check again" on an error, show that work is under way instead of the old error.
+  if (panel.checking && (!result || result.state === 'error')) return 'checking';
+  if (!result) return 'unchecked';
   if (result.state === 'error') return 'error';
   if (result.state === 'conflict') {
-    const dismissed = dismissedOf(panel, dismissedHere);
+    // The backend drops a dismissal when the issue text changes, so it is the only source for this.
+    const dismissed = panel.dismissed || [];
     const open = result.findings.filter((f) => f.state === 'conflict' && !dismissed.includes(f.decisionId));
     return open.length > 0 ? 'conflict' : 'dismissed';
   }
   if (result.state === 'related') return 'related';
   return 'none';
-}
-
-/** Dismissed decision ids: from the backend if it sends them, plus any dismissed in this session. */
-function dismissedOf(panel, dismissedHere) {
-  return [...((panel && panel.dismissed) || []), ...dismissedHere];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -274,15 +277,16 @@ function Checking({ timedOut, onLookAgain }) {
 }
 
 /** Decisions exist, but this issue has never been checked. */
-function NotChecked({ onCheck, busy }) {
+function NotChecked({ watched, projectKey, onCheck, busy }) {
   return (
     <Stack space="space.150">
       <Heading size="medium" as="h3">
         This issue has not been checked yet
       </Heading>
       <Text>
-        Overruled checks issues in watched projects when they are created or edited. You can check
-        this one now.
+        {watched === false
+          ? `${projectKey || 'This project'} is not a watched project, so its issues are not checked automatically. You can check this one now.`
+          : 'Overruled checks issues when they are created or edited. This one has not changed since Overruled was set up. You can check it now.'}
       </Text>
       <Inline>
         <LoadingButton appearance="primary" isLoading={busy} onClick={onCheck}>
@@ -306,7 +310,7 @@ function ErrorState({ result, onCheck, busy }) {
     <SectionMessage appearance="error" title={ERROR_TITLES[error.kind] || 'The check failed'}>
       <Stack space="space.150">
         <Text>{error.message}</Text>
-        <Text weight="semibold">No result was guessed. This issue has not been checked.</Text>
+        <Text weight="semibold">No result was guessed. This version of the issue has not been checked.</Text>
         {next ? <Text>{next}</Text> : null}
         {canRetry ? (
           <Inline>
@@ -324,7 +328,7 @@ function ErrorState({ result, onCheck, busy }) {
  * Conflict: the decision quote and the issue quote side by side, who approved it, then the score.
  * Primary action: create a review task. Secondary: record an intentional override, or dismiss.
  */
-function Conflict({ result, decisions, dismissed, onDismissed, onChanged }) {
+function Conflict({ result, decisions, reviewTasks, dismissed, onChanged }) {
   const conflicts = result.findings.filter((f) => f.state === 'conflict' && !dismissed.includes(f.decisionId));
   const related = result.findings.filter((f) => f.state === 'related');
   return (
@@ -346,8 +350,8 @@ function Conflict({ result, decisions, dismissed, onDismissed, onChanged }) {
           key={f.decisionId}
           finding={f}
           decision={decisions[f.decisionId]}
+          existingTask={reviewTasks[f.decisionId]}
           isFirst={i === 0}
-          onDismissed={onDismissed}
           onChanged={onChanged}
         />
       ))}
@@ -356,8 +360,8 @@ function Conflict({ result, decisions, dismissed, onDismissed, onChanged }) {
   );
 }
 
-function ConflictFinding({ finding, decision, isFirst, onDismissed, onChanged }) {
-  const [task, setTask] = useState(null); // { key } once created
+function ConflictFinding({ finding, decision, existingTask, isFirst, onChanged }) {
+  const [task, setTask] = useState(existingTask ? { key: existingTask } : null); // { key } once created
   const [creating, setCreating] = useState(false);
   const [taskError, setTaskError] = useState(null);
   const [modal, setModal] = useState(null); // 'override' | 'dismiss' | null
@@ -389,9 +393,10 @@ function ConflictFinding({ finding, decision, isFirst, onDismissed, onChanged })
       </Stack>
 
       {task ? (
-        <SectionMessage appearance="success" title={`Review task ${task.key} created`}>
+        <SectionMessage appearance="success" title={`Review task: ${task.key}`}>
           <Text>
-            It is linked to this issue. <Link href={`/browse/${task.key}`}>Open {task.key}</Link>
+            {task.linked === false ? 'Jira could not link it to this issue. ' : 'It is linked to this issue. '}
+            <Link href={`/browse/${task.key}`}>Open {task.key}</Link>
           </Text>
         </SectionMessage>
       ) : null}
@@ -443,7 +448,6 @@ function ConflictFinding({ finding, decision, isFirst, onDismissed, onChanged })
             onClose={() => setModal(null)}
             onDone={() => {
               setModal(null);
-              onDismissed(finding.decisionId);
               onChanged();
             }}
           />
@@ -483,7 +487,6 @@ function Related({ result, decisions }) {
   const decision = decisions[top.decisionId];
   const status = decision && decision.effectiveStatus;
   const hidden = decision && decision.visible === false;
-  const hasQuotes = top.decisionQuote || top.itemQuote;
 
   return (
     <Stack space="space.400">
@@ -492,19 +495,17 @@ function Related({ result, decisions }) {
           <Lozenge appearance="inprogress">Related, not proven</Lozenge>
         </Inline>
         <Heading size="medium" as="h3">
-          {stopHeadline(top.stoppedBy, status)}
+          {stopHeadline(top, status)}
         </Heading>
         <Text>{top.reason || result.reason}</Text>
-        <Text color="color.text.subtle">No comment was posted and no label was added.</Text>
+        <Text color="color.text.subtle">A result like this never posts a comment or adds a label.</Text>
       </Stack>
 
       <Stack space="space.200">
-        {hasQuotes || hidden ? (
+        {top.itemQuote || hidden || !decision ? (
           <EvidencePair decision={decision} finding={top} />
         ) : (
-          // No quotes from the model (for example, a superseded decision is never sent to it).
-          // Show the decision's own recorded evidence, which is verbatim; fall back to the
-          // statement, shown without quotation marks because it is a summary.
+          // No issue quote to set beside it (a superseded decision is never sent to the model).
           <DecisionOnly decision={decision} />
         )}
         <DecisionFacts decision={decision} id={top.decisionId} />
@@ -551,7 +552,7 @@ function AlsoRelated({ findings, decisions }) {
         const d = decisions[f.decisionId];
         return (
           <Stack key={f.decisionId} space="space.050">
-            <Text weight="semibold">{stopHeadline(f.stoppedBy, d && d.effectiveStatus)}</Text>
+            <Text weight="semibold">{stopHeadline(f, d && d.effectiveStatus)}</Text>
             {d && d.visible !== false && d.statement ? <Text>{d.statement}</Text> : null}
             <Text size="small" color="color.text.subtle">
               {f.decisionId}
@@ -598,7 +599,7 @@ function Footer({ result, checking, onCheck, busy }) {
           <Inline space="space.100" alignBlock="center">
             <Spinner size="small" label="Checking again" />
             <Text size="small" color="color.text.subtle">
-              Checking again after the latest edit…
+              Checking again…
             </Text>
           </Inline>
         ) : (

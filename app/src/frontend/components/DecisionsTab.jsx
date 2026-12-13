@@ -22,6 +22,7 @@ import { formatDate, pickEvidence, sourceName, today } from './copy';
 import { Quote, SourceLink } from './Evidence';
 import { StatusLozenge } from './Status';
 import { DemoLoader } from './DemoLoader';
+import { useIsAdmin } from './useIsAdmin';
 
 const measure = xcss({ maxWidth: '640px' });
 
@@ -37,6 +38,7 @@ const cardStyle = xcss({
 export function DecisionsTab() {
   const [data, setData] = useState(null); // { rows, counts }
   const [error, setError] = useState(null);
+  const isAdmin = useIsAdmin();
 
   const load = async () => {
     setError(null);
@@ -93,11 +95,12 @@ export function DecisionsTab() {
               <Text color="color.text.subtle">
                 Proposed decisions are not used in checks until someone confirms them. Read the
                 source quote, then confirm or reject.
+                {isAdmin === false ? ' Only a Jira administrator can do this.' : ''}
               </Text>
             </Box>
           </Stack>
           {proposed.map((d) => (
-            <Proposal key={d.id} decision={d} replaces={d.supersedes ? byId[d.supersedes] : null} onChanged={load} />
+            <Proposal key={d.id} decision={d} canAct={isAdmin !== false && d.visible !== false} replaces={d.supersedes ? byId[d.supersedes] : null} onChanged={load} />
           ))}
         </Stack>
       ) : null}
@@ -114,7 +117,7 @@ export function DecisionsTab() {
           rowsPerPage={20}
           defaultSortKey="status"
           defaultSortOrder="ASC"
-          emptyView="No confirmed decisions yet. Confirm a proposed one above and it appears here."
+          emptyView={<Text>No confirmed decisions yet. Confirm a proposed one above and it appears here.</Text>}
         />
       </Stack>
     </Stack>
@@ -147,7 +150,7 @@ function Counts({ counts }) {
 }
 
 /** One proposed decision: the source quote first, then the summary, then Confirm or Reject. */
-function Proposal({ decision, replaces, onChanged }) {
+function Proposal({ decision, replaces, canAct, onChanged }) {
   const [busy, setBusy] = useState(null); // 'confirm' | 'reject' | null
   const [error, setError] = useState(null);
   const evidence = pickEvidence(decision, null);
@@ -206,13 +209,13 @@ function Proposal({ decision, replaces, onChanged }) {
           </SectionMessage>
         ) : null}
         <Inline space="space.100">
-          <LoadingButton isLoading={busy === 'confirm'} isDisabled={busy === 'reject'} onClick={() => act('confirm')}>
+          <LoadingButton isLoading={busy === 'confirm'} isDisabled={!canAct || busy === 'reject'} onClick={() => act('confirm')}>
             Confirm
           </LoadingButton>
           <LoadingButton
             appearance="subtle"
             isLoading={busy === 'reject'}
-            isDisabled={busy === 'confirm'}
+            isDisabled={!canAct || busy === 'confirm'}
             onClick={() => act('reject')}
           >
             Reject

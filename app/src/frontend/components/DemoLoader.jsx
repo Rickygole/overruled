@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Inline, Label, LoadingButton, SectionMessage, Select, Stack, Text } from '@forge/react';
 import { listProjects, loadDemo, normalizeProjects } from './api';
 import { plural } from './copy';
+import { useIsAdmin } from './useIsAdmin';
 
 /**
  * - defaultProjectKey: preselect a project (the panel passes the issue's own project).
@@ -12,6 +13,7 @@ import { plural } from './copy';
  * - id: unique per screen, ties the label to the select for screen readers.
  */
 export function DemoLoader({ defaultProjectKey, appearance = 'primary', onLoaded, id = 'demo-project' }) {
+  const isAdmin = useIsAdmin();
   const [projects, setProjects] = useState(null);
   const [projectKey, setProjectKey] = useState(defaultProjectKey || null);
   const [loading, setLoading] = useState(false);
@@ -56,6 +58,10 @@ export function DemoLoader({ defaultProjectKey, appearance = 'primary', onLoaded
   const options = (projects || []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
   const selected = options.find((o) => o.value === projectKey) || null;
 
+  if (isAdmin === false) {
+    return <Text>Loading the demo set needs a Jira administrator. Ask one to open Apps, then Overruled.</Text>;
+  }
+
   return (
     <Stack space="space.150">
       <Stack space="space.050">
@@ -85,7 +91,7 @@ export function DemoLoader({ defaultProjectKey, appearance = 'primary', onLoaded
       </Inline>
       {result && result.ok === false ? (
         <SectionMessage appearance="warning" title="Demo data was not loaded">
-          <Text>{capitalise(result.needs || result.message || 'The app could not create issues there.')}</Text>
+          <Text>{capitalise(result.needs || result.error || 'The app could not create issues there.')}</Text>
         </SectionMessage>
       ) : null}
       {result && result.ok !== false ? (
@@ -95,19 +101,17 @@ export function DemoLoader({ defaultProjectKey, appearance = 'primary', onLoaded
       ) : null}
       {error ? (
         <SectionMessage appearance="error" title="Demo data was not loaded">
-          <Text>{error}</Text>
+          <Text>{error} Select Load demo data again to continue. Issues already created are reused.</Text>
         </SectionMessage>
       ) : null}
     </Stack>
   );
 }
 
-/** "6 decisions are ready in PAY. Open an issue there to see the check." */
+/** "6 decisions loaded into PAY. Create an issue there to see the check." */
 function describeLoad(status, projectKey) {
-  const count = Array.isArray(status.decisions) ? status.decisions.length : status.decisions;
   const where = status.projectKey || projectKey;
-  const lead = typeof count === 'number' ? `${plural(count, 'decision')} loaded into ${where}.` : `Loaded into ${where}.`;
-  return `${lead} Create an issue there, or paste a demo ticket, to see the check.`;
+  return `${plural(status.decisions, 'decision')} loaded into ${where}. Create an issue there to see the check.`;
 }
 
 function capitalise(s) {
