@@ -29,7 +29,7 @@ modules:
       resolver:
         function: resolver
       title: Overruled
-      label: Recorded decisions
+      label: Decisions
       description: Whether this issue goes against a decision your team recorded.
       icon: https://overruled-henna.vercel.app/favicon.svg
       dynamicProperties:
