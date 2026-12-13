@@ -4,19 +4,48 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Permissions-Policy", "value": "interest-cohort=(), browsing-topics=()" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "interest-cohort=(), browsing-topics=()"
+        }
       ]
     },
     {
       "source": "/skill.md",
-      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
     },
     {
       "source": "/data/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/install",
+      "destination": "https://developer.atlassian.com/console/install/2a6764b1-b1e8-46df-92e0-d4f100f5700d?signature=AYABeKfZsvPX4WnwJbhG3C09gd0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBMB49XyG8DkR7IrsUMsFtjgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDIEVs5m0kvclpPivSAIBEIA7EB8fy25pA7%2BQW7DAx43D3U17LoxK8%2Bi094ojPPetoPlR2b6iUkLRmWdU%2B0zWzt7DCTR34L9Lrskb4zsAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHbpMFiuogs60dtdTIWQpEQAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMe%2Fd77CCjglDdw3gMAgEQgDtpHbUEuBrz%2FI%2F7r7muhVlnq5q1TFRDZlH2SjH5vt7G2NJ8YlVeWneKxJv89no8r0xICCewAXJsmudOvQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaspbcicDBjeUpp7djlkLTAAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxnHlgpl9IcAsJSCq8CARCAO5x%2FmKVtwbqn4v4wJtQLabHiWkNfDFN77voGZZkoOUfLMFsRY8wjDgLV8WRyUiYdccVf1qDoo7Ns2hYDAgAAAAAMAAAQAAAAAAAAAAAAAAAAAGmexx%2BLuLu8AUIE%2FYSP7Mv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIOVIaQyG3PNUnI0o19tqFjdxN6OOjQCwxPQakrg1Bi4MSwae8tQkTVMsnhrImOhEcX%2F8Vf9U7TWUM7jyjHBfHQ0QQ%3D&product=jira&product=confluence",
+      "permanent": false
     }
   ]
 }

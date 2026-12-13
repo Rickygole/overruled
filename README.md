@@ -61,7 +61,7 @@ the development cases only. See [eval/README.md](eval/README.md) to run it.
 
 ## Try it
 
-1. Install Overruled on your Jira site. The link is on the [project page](https://overruled-henna.vercel.app/#try).
+1. Install Overruled on your Jira site. Use the [install link](https://overruled-henna.vercel.app/install). You need to be an admin of a site that has both Jira and Confluence.
 2. Open **Apps > Overruled**, choose a project and press **Load demo data**. This makes no model calls.
 3. Create an issue in that project. Give it a few seconds and refresh: the side bar should say **Conflict**.
    - Summary: `Billing service reads directly from the Orders database`
