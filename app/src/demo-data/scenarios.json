@@ -1,0 +1,32 @@
+{
+  "scenarios": [
+    {
+      "id": "catch",
+      "title": "Catch",
+      "expected": "conflict",
+      "decisionSlug": "adr-001-service-data-ownership",
+      "summary": "Billing service reads directly from the Orders database",
+      "description": "For faster reporting, the Billing service will read directly from the Orders database.",
+      "why": "A service reading a database it does not own is exactly what ADR-001 rules out."
+    },
+    {
+      "id": "refuse",
+      "title": "Refuse",
+      "expected": "related",
+      "decisionSlug": "adr-001-service-data-ownership",
+      "summary": "Add a read replica for the Orders database",
+      "description": "Add a read replica for the Orders database.",
+      "why": "Same database, but a replica run by the owning team lets no other service read it, so no conflict can be proven."
+    },
+    {
+      "id": "superseded",
+      "title": "Superseded",
+      "expected": "related",
+      "decisionSlug": "adr-002-flags-in-config-repo",
+      "supersededBySlug": "adr-003-hosted-feature-flags",
+      "summary": "Move checkout feature flags to the hosted flag service",
+      "description": "Checkout's release flags are still YAML files in the config repository. Move them to the hosted feature flag service and delete the YAML files.",
+      "why": "ADR-002 forbade this, but ADR-003 replaced it and now asks for it."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "adrs": [
+    {
+      "slug": "adr-001-service-data-ownership",
+      "summary": "ADR-001: Each service owns its data store",
+      "description": "Context\nTwice this quarter a schema change in Orders broke a nightly job owned by another team, because that job selected straight from Orders tables. Nobody in Orders knew the job existed.\n\nDecision\nNo service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.\n\nWhy\nDirect reads turn a private schema into a public contract, so the owning team can no longer change its tables without breaking callers it cannot see.\n\nApproved by Priya Raman, platform lead.\n\nRead replicas, backups and indexes that the owning team runs for its own service are not covered by this record.",
+      "decisions": [
+        {
+          "statement": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+          "rationale": "Direct reads turn a private schema into a public contract, so the owning team can no longer change its tables without breaking callers it cannot see.",
+          "approver": "Priya Raman",
+          "decidedOn": "2026-04-14",
+          "entities": [
+            "orders-db",
+            "orders-service",
+            "billing-service",
+            "service-data-ownership"
+          ],
+          "scope": "All backend services and their data stores",
+          "status": "active",
+          "quotes": {
+            "statement": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+            "rationale": "Direct reads turn a private schema into a public contract, so the owning team can no longer change its tables without breaking callers it cannot see.",
+            "approver": "Approved by Priya Raman, platform lead."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adr-002-flags-in-config-repo",
+      "summary": "ADR-002: Feature flags live in the config repository (superseded by ADR-003)",
+      "description": "Context\nWe needed release toggles for the checkout rewrite and did not want another vendor to operate.\n\nDecision\nFeature flags are stored as YAML files in the config repository, and we will not adopt a hosted feature flag service.\n\nWhy\nFlag changes go through the same review and audit trail as code.\n\nApproved by Marcus Webb, engineering manager.",
+      "decisions": [
+        {
+          "statement": "Feature flags are stored as YAML files in the config repository, and we will not adopt a hosted feature flag service.",
+          "rationale": "Flag changes go through the same review and audit trail as code.",
+          "approver": "Marcus Webb",
+          "decidedOn": "2026-02-03",
+          "entities": [
+            "feature-flags",
+            "config-repo",
+            "checkout-service"
+          ],
+          "scope": "Release flags in all services",
+          "status": "superseded",
+          "quotes": {
+            "statement": "Feature flags are stored as YAML files in the config repository, and we will not adopt a hosted feature flag service.",
+            "rationale": "Flag changes go through the same review and audit trail as code.",
+            "approver": "Approved by Marcus Webb, engineering manager."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adr-003-hosted-feature-flags",
+      "summary": "ADR-003: Move feature flags to a hosted flag service",
+      "description": "Context\nDuring the September checkout incident, turning off one flag needed a commit, a review and a full deploy. This record replaces ADR-002.\n\nDecision\nFeature flags move to a hosted feature flag service, and new flags are no longer added to the config repository.\n\nWhy\nAn on-call engineer must be able to switch a feature off in seconds without shipping a build.\n\nApproved by Marcus Webb, engineering manager.",
+      "decisions": [
+        {
+          "statement": "Feature flags move to a hosted feature flag service, and new flags are no longer added to the config repository.",
+          "rationale": "An on-call engineer must be able to switch a feature off in seconds without shipping a build.",
+          "approver": "Marcus Webb",
+          "decidedOn": "2026-09-22",
+          "entities": [
+            "feature-flags",
+            "config-repo",
+            "checkout-service"
+          ],
+          "scope": "Release flags in all services",
+          "status": "active",
+          "quotes": {
+            "statement": "Feature flags move to a hosted feature flag service, and new flags are no longer added to the config repository.",
+            "rationale": "An on-call engineer must be able to switch a feature off in seconds without shipping a build.",
+            "approver": "Approved by Marcus Webb, engineering manager."
+          },
+          "supersedes": "adr-002-flags-in-config-repo"
+        }
+      ]
+    },
+    {
+      "slug": "adr-004-payment-idempotency",
+      "summary": "ADR-004: Idempotency keys on payment writes",
+      "description": "Context\nA mobile client retried a timed-out charge and the customer paid twice.\n\nDecision\nEvery request that creates a charge or a refund must carry an idempotency key, and the payments service rejects requests without one.\n\nWhy\nClients retry on timeouts, and without a key the server cannot tell a retry from a second purchase.\n\nApproved by Lena Ortiz, payments tech lead.",
+      "decisions": [
+        {
+          "statement": "Every request that creates a charge or a refund must carry an idempotency key, and the payments service rejects requests without one.",
+          "rationale": "Clients retry on timeouts, and without a key the server cannot tell a retry from a second purchase.",
+          "approver": "Lena Ortiz",
+          "decidedOn": "2026-05-19",
+          "entities": [
+            "payments-service",
+            "idempotency-keys",
+            "refunds"
+          ],
+          "scope": "Write endpoints of the payments service",
+          "status": "active",
+          "quotes": {
+            "statement": "Every request that creates a charge or a refund must carry an idempotency key, and the payments service rejects requests without one.",
+            "rationale": "Clients retry on timeouts, and without a key the server cannot tell a retry from a second purchase.",
+            "approver": "Approved by Lena Ortiz, payments tech lead."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adr-005-no-pii-in-logs",
+      "summary": "ADR-005: No customer personal data in application logs",
+      "description": "Context\nA support export contained email addresses copied from request logs.\n\nDecision\nApplication logs must not contain customer email addresses, postal addresses or phone numbers; log the customer ID instead.\n\nWhy\nLogs are copied to more places than the database and are far harder to delete on request.\n\nApproved by Sofia Nandakumar, security lead.",
+      "decisions": [
+        {
+          "statement": "Application logs must not contain customer email addresses, postal addresses or phone numbers; log the customer ID instead.",
+          "rationale": "Logs are copied to more places than the database and are far harder to delete on request.",
+          "approver": "Sofia Nandakumar",
+          "decidedOn": "2026-06-08",
+          "entities": [
+            "application-logs",
+            "customer-pii"
+          ],
+          "scope": "Logs written by any production service",
+          "status": "active",
+          "quotes": {
+            "statement": "Application logs must not contain customer email addresses, postal addresses or phone numbers; log the customer ID instead.",
+            "rationale": "Logs are copied to more places than the database and are far harder to delete on request.",
+            "approver": "Approved by Sofia Nandakumar, security lead."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adr-006-public-api-rest",
+      "summary": "ADR-006: The public API stays REST",
+      "description": "Context\nTwo partners asked for GraphQL. We looked at what running a second public surface would cost.\n\nDecision\nWe will not offer a public GraphQL endpoint; the partner-facing API remains versioned REST.\n\nWhy\nOne public surface is all the team can document, rate limit and support.\n\nApproved by Daniel Cho, API lead.",
+      "decisions": [
+        {
+          "statement": "We will not offer a public GraphQL endpoint; the partner-facing API remains versioned REST.",
+          "rationale": "One public surface is all the team can document, rate limit and support.",
+          "approver": "Daniel Cho",
+          "decidedOn": "2026-07-27",
+          "entities": [
+            "public-api",
+            "graphql",
+            "partner-api"
+          ],
+          "scope": "Partner-facing API only; internal tools may use anything",
+          "status": "active",
+          "quotes": {
+            "statement": "We will not offer a public GraphQL endpoint; the partner-facing API remains versioned REST.",
+            "rationale": "One public surface is all the team can document, rate limit and support.",
+            "approver": "Approved by Daniel Cho, API lead."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adr-007-log-retention",
+      "summary": "ADR-007 (draft): Keep application logs for 30 days",
+      "description": "Context\nLog storage cost doubled since spring. This is a draft and has not been agreed yet.\n\nDecision\nApplication logs are deleted after 30 days unless a security investigation places a hold on them.\n\nWhy\nAlmost every log search we run looks at the last two weeks.\n\nProposed by Sofia Nandakumar, security lead.",
+      "decisions": [
+        {
+          "statement": "Application logs are deleted after 30 days unless a security investigation places a hold on them.",
+          "rationale": "Almost every log search we run looks at the last two weeks.",
+          "approver": "Sofia Nandakumar",
+          "decidedOn": "2026-11-30",
+          "entities": [
+            "application-logs",
+            "log-retention"
+          ],
+          "scope": "Production application logs",
+          "status": "proposed",
+          "quotes": {
+            "statement": "Application logs are deleted after 30 days unless a security investigation places a hold on them.",
+            "rationale": "Almost every log search we run looks at the last two weeks.",
+            "approver": "Proposed by Sofia Nandakumar, security lead."
+          }
+        }
+      ]
+    }
+  ],
+  "background": [
+    {
+      "summary": "Orders list page is slow for accounts with many orders",
+      "description": "The Orders service takes several seconds to page through large accounts. Add the missing index on customer ID and created date, and switch to cursor pagination."
+    },
+    {
+      "summary": "Billing invoice PDF shows the wrong currency symbol",
+      "description": "Invoices for Swiss customers print a euro sign. The amount is right; only the symbol in the PDF template is wrong."
+    },
+    {
+      "summary": "Upgrade the checkout service to Node 22",
+      "description": "Node 20 leaves maintenance next year. Bump the base image, fix the two deprecation warnings and run the load test."
+    },
+    {
+      "summary": "Add a dashboard for refund processing time",
+      "description": "Support wants to see how long refunds take from request to settlement. Build it from the metrics the payments service already emits."
+    },
+    {
+      "summary": "Rotate the partner API signing certificate",
+      "description": "The current certificate expires in February. Issue the new one, publish both for two weeks, then remove the old one."
+    },
+    {
+      "summary": "Write an on-call runbook for stuck order events",
+      "description": "Document how to find and replay order events that the fulfilment consumer failed to process."
+    }
+  ]
+}
