@@ -32,6 +32,12 @@ export function DemoLoader({ defaultProjectKey, appearance = 'primary', onLoaded
       });
   }, []);
 
+  // The default may arrive after the first render (Settings learns it from the demo status).
+  // Use it only if nothing has been chosen yet, so it never overrides the user.
+  useEffect(() => {
+    if (defaultProjectKey) setProjectKey((current) => current || defaultProjectKey);
+  }, [defaultProjectKey]);
+
   const load = async () => {
     setLoading(true);
     setError(null);
