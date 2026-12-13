@@ -169,3 +169,62 @@ Decisions, findings, feedback and settings are stored in Forge storage.
 
 Do not install Overruled on a site whose content you are not allowed to send to Groq.
 
+## Devpost write-up draft
+
+**Name:** Overruled
+
+**Tagline:** Cite the decision, or stay quiet.
+
+**Category:** Apps for Software Teams. **Bonus:** Atlassian MCP.
+
+### The problem
+
+Teams reopen rejected options, repeat failed experiments, and ship against old agreements. The reason behind a decision sits in one comment or one page that nobody searches. Engineering managers and tech leads carry the cost, and so does anyone who joined after the decision was made.
+
+### What it does
+
+Overruled records decisions made in Jira and Confluence, has a person confirm them, and checks new and edited issues against them. A conflict shows the decision and the ticket quoted side by side, with the approver and a link to the source.
+
+It follows three rules. Cite or stay quiet: a quote that is not in its source word for word is thrown away. Measured, not claimed: it ships a labelled eval set. Decisions expire: each has a status and a review date, and stale or superseded ones never raise a Conflict.
+
+The part we care most about is the refusal. A read replica for the Orders database touches the same system as a "no shared databases" decision without breaking it. Overruled shows Related, explains why, and posts no comment.
+
+### How it is built
+
+Overruled is a single Forge app.
+
+- Jira and Confluence triggers put work on an async queue, and a queue consumer does the slow part.
+- Retrieval uses normalized tags and keyword overlap, keeping at most five candidate decisions, so you can see why each was considered.
+- A model served by Groq extracts decisions and classifies each candidate.
+- Verification gates, including a verbatim quote check and a second "could both be true?" pass, decide whether a Conflict is allowed.
+- Forge storage holds decisions, findings, feedback and settings.
+- An issue panel and a global page are the interface.
+- A Rovo agent with reusable actions and a Rovo MCP module provide conversational and agent access.
+
+Modules shipped: TBD. Copy the final list from `app/manifest.yml`.
+
+### MCP bonus
+
+Tools: `search_decisions`, `explain_decision`, `check_conflict`. The check always returns `abstained` and `reason`, so an agent cannot mistake silence for approval. Agent guidance: `skill.md` (link TBD).
+
+### Evaluation
+
+60 labelled synthetic cases, split into 30 for development and 30 held out. On the held-out cases: precision TBD, recall TBD, false flag rate TBD, abstention rate TBD, evidence validity TBD. Insert the full comparison table from the Evaluation section above.
+
+### How to test
+
+Paste the nine steps from [Testing steps for judges](#testing-steps-for-judges), including both blocks of paste text.
+
+### Limits
+
+- Demo names, services and decisions are synthetic.
+- The eval set is small and synthetic. It does not show production accuracy.
+- Overruled only knows decisions that were captured and confirmed. "Nothing found" does not mean nobody ever decided it.
+- Retrieval relies on tags and keywords, so a decision described in very different words can be missed.
+- Issue and decision text is sent to Groq.
+- Effect on rework or reopened decisions has not been measured.
+
+### What is next
+
+TBD. Fill in after the final eval run, starting from the failures it shows.
+
