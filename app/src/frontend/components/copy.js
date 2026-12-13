@@ -24,7 +24,7 @@ export const GATES = [
   { key: 'quotes', label: 'Both quotes appear word for word in their sources' },
   { key: 'label', label: 'The model read the issue as going against the decision' },
   { key: 'confidence', label: 'The model was confident enough' },
-  { key: 'sharedTag', label: 'Both name the same system' },
+  { key: 'sharedTag', label: 'Both are about the same thing' },
   { key: 'secondPass', label: 'A second check found they cannot both be true' },
 ];
 
