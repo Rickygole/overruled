@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overruled for Jira</title>
-<meta name="description" content="Overruled reads new Jira tickets against the decisions your team has already recorded, and quotes both when a ticket contradicts one.">
-<meta property="og:title" content="Overruled for Jira">
-<meta property="og:description" content="Reads new Jira tickets against the decisions your team has already recorded, and quotes both when a ticket contradicts one.">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
+<meta property="og:title" content="Your team already decided this.">
+<meta property="og:description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
+<meta property="og:image" content="https://overruled-henna.vercel.app/share.png">
+<meta property="og:url" content="https://overruled-henna.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe71f">
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,167 +20,157 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="name" href="#main">Overruled</a>
-  <nav aria-label="Page">
-    <a href="#results">Results</a>
-    <a href="#try">Try it</a>
-    <a href="https://github.com/Rickygole/overruled">GitHub</a>
-  </nav>
+    <a class="name" href="#main">Overruled</a>
+    <nav aria-label="Page">
+      <a href="#jira">In Jira</a>
+      <a href="#agents">For agents</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/Rickygole/overruled">GitHub</a>
+    </nav>
 </header>
 
 <main id="main">
+<div class="yellow">
+  <section class="hero">
+    <h1>Your team already <br class="wide">decided this.</h1>
+    <div class="pitch">
+      <p>Overruled catches the Jira ticket that breaks a decision you’ve already made, and shows you both sentences.</p>
+      <p class="acts"><a class="button" href="/install">Install for Jira</a> <a class="plain" href="#try">How to test it</a></p>
+    </div>
+  </section>
 
-<section class="intro">
-  <h1>Catch the ticket that breaks a decision your team already made</h1>
-  <p>Overruled is a Jira app. When someone opens a ticket, it reads the ticket against the decisions your team has recorded. If the two contradict each other, it shows you both sentences and who approved the original. If it can’t show you that, it tells you why and leaves the ticket alone.</p>
+  <section class="bench" aria-labelledby="bench-title" data-bench>
+    <div class="queue">
+      <h2 id="bench-title">Pick a ticket</h2>
+      <div data-queue>
+        <p class="only">Billing service reads directly from the Orders database</p>
+      </div>
+    </div>
+    <div class="ruling" data-ruling>
+      <div class="papers">
+        <div class="paper">
+          <h3>The ticket</h3>
+          <p class="big" data-ticket><mark>Billing service reads directly from the Orders database</mark></p>
+          <p class="body" data-body>For faster reporting, the Billing service will read directly from the Orders database.</p>
+        </div>
+        <div class="paper">
+          <h3 data-adr>ADR-001, approved by Priya Raman</h3>
+          <p class="big" data-decision><mark>No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.</mark></p>
+        </div>
+      </div>
+      <ol class="checks" data-checks>
+        <li class="pass">Decision still in force</li>
+        <li class="pass">Both quotes are real</li>
+        <li class="pass">They contradict</li>
+        <li class="pass">Model is sure enough</li>
+        <li class="pass">Same subject</li>
+        <li class="pass">Can’t both be true</li>
+      </ol>
+      <div class="verdict conflict" data-verdict aria-live="polite">
+        <strong>Conflict</strong>
+        <p>Flagged on the ticket, with both quotes.</p>
+      </div>
+    </div>
+  </section>
+  <p class="source">Recorded from the app’s own engine on 13 December 2026 and replayed here. The company and its tickets are made up.</p>
+</div>
+
+<section class="jira" id="jira" aria-labelledby="jira-title">
+  <div class="words">
+    <h2 id="jira-title">It shows up on the ticket, before anyone writes code</h2>
+    <p>Both quotes, who approved the rule, and a link to where it was decided. Then it’s your call: send it for review, dismiss it, or put the case for changing the rule.</p>
+  </div>
+  <img src="panel.png" width="1400" height="840" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers Create review task, Record intentional override and Dismiss.">
 </section>
 
-<section class="cases" aria-labelledby="cases-title">
-  <h2 id="cases-title">Three tickets from the demo project</h2>
-
-  <div class="case main">
-    <div class="ticket">
-      <h3>Billing service reads directly from the Orders database</h3>
-      <p>For faster reporting, <mark>the Billing service will read directly from the Orders database.</mark></p>
-    </div>
-    <div class="decision">
-      <h4>ADR-001, approved by Priya Raman in April</h4>
-      <p><mark>No service reads or writes another service’s database;</mark> data owned by another service is fetched through that service’s API or its published events.</p>
-    </div>
-    <div class="answer conflict">
-      <h4>Conflict</h4>
-      <p>Billing doesn’t own Orders. The ticket gets a comment and a label, and the person who opened it can ask for a review or put a case for changing the rule.</p>
-    </div>
-  </div>
-
-  <div class="case">
-    <div class="ticket">
-      <h3>Add a read replica for the Orders database</h3>
-      <p>Add a read replica for the Orders database.</p>
-    </div>
-    <div class="decision">
-      <h4>ADR-001 again</h4>
-      <p>Read replicas, backups and indexes that the owning team runs for its own service are not covered by this record.</p>
-    </div>
-    <div class="answer">
-      <h4>Related, not proven</h4>
-      <p>Same database, but nobody else is reading it. The panel shows the decision and says why it stopped. Nothing is posted on the ticket.</p>
-    </div>
-  </div>
-
-  <div class="case">
-    <div class="ticket">
-      <h3>Move checkout feature flags to the hosted flag service</h3>
-      <p>Checkout’s release flags are still YAML files in the config repository. Move them to the hosted feature flag service and delete the YAML files.</p>
-    </div>
-    <div class="decision">
-      <h4>ADR-002, replaced by ADR-003 in September</h4>
-      <p><s>Feature flags are stored as YAML files in the config repository, and we will not adopt a hosted feature flag service.</s></p>
-    </div>
-    <div class="answer">
-      <h4>Related, not proven</h4>
-      <p>This would have broken the February rule. That rule was replaced after an outage, so the panel points to the new one.</p>
-    </div>
-  </div>
-
-  <figure>
-    <img src="panel-conflict.jpg" width="715" height="375" loading="lazy" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers buttons to create a review task, record an override or dismiss.">
-    <figcaption>The first ticket in Jira.</figcaption>
-  </figure>
-
-  <p class="aside">The team, tickets and decisions are made up. The installed app gave these three answers on 13 December 2026. The explanations next to them are mine.</p>
-</section>
-
-<section class="row" aria-labelledby="how-title">
-  <h2 id="how-title">What has to be true before it flags anything</h2>
-  <div>
-    <p>A language model reads the ticket and the decision and gives its opinion. That opinion can’t flag a ticket by itself. Ordinary code checks the following, and one miss is enough to stop it:</p>
-    <ol>
-      <li>The decision is still in force. Replaced, rejected and overdue-for-review decisions don’t count.</li>
-      <li>Both quotes appear in their sources, word for word.</li>
-      <li>The model says the ticket contradicts the decision, and its confidence clears a threshold you can change.</li>
-      <li>Both texts are about the same thing. Either they name the same service or system, or the check below says outright that they can’t both be true.</li>
-      <li>Asked separately whether both could be true at once, the model doesn’t say yes.</li>
-    </ol>
-    <p>The panel names the check that stopped it. When the model is unavailable or over its limit, you see an error, because a made-up answer would be worse.</p>
+<section class="quiet" aria-labelledby="quiet-title">
+  <h2 id="quiet-title">When it can’t prove it, it says nothing</h2>
+  <div class="cols">
+    <p>The language model proposes and fixed rules decide. A conflict has to pass all six checks, including a second question to the model: could both be true at once? One miss and the ticket isn’t flagged. If the model is down, you get an error and never a guess.</p>
+    <p>Decisions come from where you already write them. Choose “Record decision” on a Confluence page or a Jira comment, and Overruled pulls out the rule, the reason and the approver. An admin confirms each one first.</p>
   </div>
 </section>
 
-<section class="row" aria-labelledby="where-title">
-  <h2 id="where-title">Where you use it</h2>
-  <div>
-    <h3>On the Jira ticket</h3>
-    <p>A panel shows the answer and the quotes. From a conflict you can open a review task, dismiss it, or propose a new decision that replaces the old one. The old rule stays in force until someone confirms the new one.</p>
-    <h3>On a Confluence page or a Jira comment</h3>
-    <p>Pick “Record decision” and Overruled pulls out the decision, the reason and the approver. An admin confirms it before it’s used to check anything. Restricted pages and comments are skipped.</p>
-    <h3>In Rovo chat</h3>
-    <p>Ask why something was decided. The answer comes from your recorded decisions, and if there isn’t one, it says that.</p>
-    <h3>From a coding agent</h3>
-    <p>An agent can check a planned change over MCP before it opens a pull request. <a href="#mcp">Setup is below.</a></p>
-  </div>
-</section>
-
-<section class="row" id="results" aria-labelledby="results-title">
-  <h2 id="results-title">How often it’s right</h2>
-  <div>
-    <p>There are 44 test cases, written by hand and locked in the repository before any tuning. Prompts are adjusted on a separate set of 32. The test runs the same code as the app and compares it with simpler versions, including the model with no checks at all.</p>
-    <div data-eval aria-live="polite">
-      <p class="pending">The locked test hasn’t been run yet. The numbers will go here when it has, whatever they are.</p>
-    </div>
-    <p class="aside">One person wrote and labelled every case, and the set is small. Treat the numbers as a comparison between versions, since they won’t tell you how it performs on your own tickets.</p>
-    <p>The model with no checks scored the same as the full app, so these cases were too easy to show that the checks improve accuracy. What they give you is a guarantee: nothing is flagged unless both quotes are real and the decision is still in force.</p>
-  </div>
-</section>
-
-<section class="row" id="try" aria-labelledby="try-title">
-  <h2 id="try-title">Try it</h2>
-  <div>
-    <p class="pending"><a href="/install">Install Overruled</a></p>
-    <p>You need to be an admin of a site that has both Jira and Confluence.</p>
-    <ol>
-      <li>Install Overruled on your Jira site.</li>
-      <li>Open it from the Apps menu, go to Settings, pick a project and choose <b>Load demo data</b>.</li>
-      <li>Create a ticket with this text and open the Overruled panel. You should get a conflict.
-        <div class="paste"><span id="p1">Summary</span><pre aria-labelledby="p1">Billing service reads directly from the Orders database</pre></div>
-        <div class="paste"><span id="p2">Description</span><pre aria-labelledby="p2">For faster reporting, the Billing service will read directly from the Orders database.</pre></div>
-      </li>
-      <li>Create another with this text. This one should come back as related, with no comment on the ticket.
-        <div class="paste"><span id="p3">Summary</span><pre aria-labelledby="p3">Add a read replica for the Orders database</pre></div>
-        <div class="paste"><span id="p4">Description</span><pre aria-labelledby="p4">Add a read replica for the Orders database.</pre></div>
-      </li>
-      <li>In Rovo chat, ask the Overruled agent “Why do services not share databases?”</li>
-    </ol>
-    <p>Then write a ticket of your own. The demo tickets aren’t special-cased.</p>
-  </div>
-</section>
-
-<section class="row" id="mcp" aria-labelledby="mcp-title">
-  <h2 id="mcp-title">Connecting a coding agent</h2>
-  <div>
-    <p>Atlassian keeps outside access off by default. A site admin turns it on in Atlassian Administration, under Apps, Sites, your site, Connected apps. Then point your MCP client here and sign in:</p>
-    <div class="paste"><span id="p5">Endpoint</span><pre aria-labelledby="p5">https://mcp.atlassian.com/forge/2a6764b1-b1e8-46df-92e0-d4f100f5700d</pre></div>
+<section class="agents" id="agents" aria-labelledby="agents-title">
+  <div class="words">
+    <h2 id="agents-title">Your coding agent can ask first</h2>
+    <p>Overruled runs an MCP server through Atlassian, so an agent can check its plan before it writes a line. The same three tools power a Rovo agent you can ask in plain words.</p>
     <dl>
-      <dt><code>check-conflict</code></dt><dd>Takes a planned change in plain words. Returns the answer, both quotes and the reason.</dd>
-      <dt><code>search-decisions</code></dt><dd>Finds recorded decisions on a topic.</dd>
-      <dt><code>explain-decision</code></dt><dd>Returns the reason, the approver and what replaced it.</dd>
+      <dt>check-conflict</dt><dd>Does this plan break a rule?</dd>
+      <dt>search-decisions</dt><dd>What have we decided about this?</dd>
+      <dt>explain-decision</dt><dd>Why, who approved it, what replaced it?</dd>
     </dl>
-    <p>If nothing is found, the reply says there’s no proof either way, so an agent shouldn’t read it as permission. <a href="skill.md">skill.md</a> has the full instructions for agents.</p>
+    <p>No proof comes back as <code>abstained</code>, so silence never reads as a yes. Agents can read <a href="skill.md">skill.md</a>.</p>
+  </div>
+  <figure>
+    <pre tabindex="0"><b>check-conflict</b>
+  text: "The Shipping service will query the
+         Orders database directly to get
+         delivery addresses."
+
+<i>state</i>         <em>conflict</em>
+<i>abstained</i>     false
+<i>decisionId</i>    DEC-S47PE3
+<i>approver</i>      Priya Raman
+<i>decisionQuote</i> "No service reads or writes another
+               service's database; data owned by
+               another service is fetched through
+               that service's API or its published
+               events."
+<i>itemQuote</i>     "The Shipping service will query the
+               Orders database directly to get
+               delivery addresses."</pre>
+    <figcaption>A real reply from the live MCP server, shortened and laid out to fit. It took 3.3 seconds.</figcaption>
+  </figure>
+</section>
+
+<section class="results" id="results" aria-labelledby="results-title">
+  <h2 id="results-title">44 tickets it had never seen</h2>
+  <p class="lead">18 break a decision. 26 don’t. I locked them in the repository before tuning anything, then ran the test once. Each square is one ticket.</p>
+  <div data-eval><p>The numbers are in <a href="data/eval-results.json">eval-results.json</a>.</p></div>
+  <div class="cols">
+    <p><b>The model alone tied with the full app,</b> so this set was too easy to show that the checks make it more accurate. What they give you is a guarantee: nothing is flagged unless both quotes are real and the decision is still in force.</p>
+    <p>I wrote and labelled every case myself, and the set is small. Treat it as a comparison between versions. It won’t tell you how Overruled does on your own tickets.</p>
   </div>
 </section>
 
-<section class="row" id="privacy" aria-labelledby="privacy-title">
-  <h2 id="privacy-title">Before you install</h2>
-  <div>
-    <p><b>Ticket and decision text is sent to Groq,</b> an outside company that runs the language model. Don’t install Overruled on a site whose content you can’t share with them. Decisions, results and settings stay in Atlassian’s own app storage. The <a href="privacy.html">privacy page</a> has the details.</p>
-    <p>Overruled only knows decisions someone has recorded and confirmed. It finds them by shared names and words, so it can miss one that’s phrased very differently. Every install shares one free daily allowance of model calls, and checks stop when it’s used up.</p>
-    <p>I haven’t measured whether it reduces rework.</p>
+<section class="try" id="try" aria-labelledby="try-title">
+  <div class="words">
+    <h2 id="try-title">Test it in five minutes</h2>
+    <p>You need to be an admin of a site with both Jira and Confluence.</p>
+    <p class="acts"><a class="button" href="/install">Install for Jira</a></p>
   </div>
+  <ol class="steps">
+    <li><h3>Load the demo</h3><p>In Jira, open Overruled from the Apps menu. In Settings, pick an empty project and choose Load demo data.</p></li>
+    <li><h3>Break a rule</h3><p>Create a ticket with this text. Its side bar should say Conflict.</p>
+      <div class="paste"><span id="p1">Summary</span><pre aria-labelledby="p1">Billing service reads directly from the Orders database</pre></div>
+      <div class="paste"><span id="p2">Description</span><pre aria-labelledby="p2">For faster reporting, the Billing service will read directly from the Orders database.</pre></div>
+    </li>
+    <li><h3>Now don’t break it</h3><p>Nearly the same words. This one should come back as related, with nothing posted on the ticket.</p>
+      <div class="paste"><span id="p3">Summary</span><pre aria-labelledby="p3">Add a read replica for the Orders database</pre></div>
+    </li>
+    <li><h3>Ask Rovo</h3><p>Open the Overruled agent in Rovo chat and ask it this.</p>
+      <div class="paste"><span id="p4">Question</span><pre aria-labelledby="p4">Can the Billing service read the Orders database?</pre></div>
+    </li>
+    <li><h3>Connect an agent</h3><p>In Atlassian Administration, go to Connected apps, open Overruled and turn on “Expose tools to MCP-compatible apps”. Then point your MCP client here and sign in.</p>
+      <div class="paste"><span id="p5">Endpoint</span><pre aria-labelledby="p5">https://mcp.atlassian.com/forge/2a6764b1-b1e8-46df-92e0-d4f100f5700d</pre></div>
+    </li>
+  </ol>
 </section>
 
+<section class="before" aria-labelledby="before-title">
+  <h2 id="before-title">Know before you install</h2>
+  <ul>
+    <li><b>Ticket and decision text goes to Groq,</b> which runs the language model. Don’t use it on a site whose content you can’t share with them. Everything it stores stays in Atlassian. <a href="privacy.html">Privacy</a></li>
+    <li><b>It only knows what you’ve recorded.</b> It finds decisions by shared names and words, so it can miss one that’s phrased very differently.</li>
+    <li><b>Checks can run out.</b> Every install shares one free daily allowance of model calls. When it’s gone, the app says so.</li>
+    <li><b>I haven’t measured whether it reduces rework.</b></li>
+  </ul>
+</section>
 </main>
 
 <footer>
-  <p>Made by Ricky Gole for Codegeist 2026. Not affiliated with Atlassian. Jira and Confluence are trademarks of Atlassian.</p>
+  <p>Made by Ricky Gole for Codegeist 2026. <a href="https://github.com/Rickygole/overruled">Source on GitHub</a>. Not affiliated with Atlassian. Jira and Confluence are trademarks of Atlassian.</p>
 </footer>
 </body>
 </html>
