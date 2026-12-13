@@ -1,0 +1,174 @@
+{
+  "recordedOn": "2026-12-13",
+  "model": "openai/gpt-oss-120b",
+  "runs": [
+    {
+      "summary": "Billing service reads directly from the Orders database",
+      "description": "For faster reporting, the Billing service will read directly from the Orders database.",
+      "state": "conflict",
+      "reason": "This ticket goes against ADR-001. Both quotes were found word for word.",
+      "ms": 2045,
+      "checked": 4,
+      "finding": {
+        "adr": "ADR-001",
+        "statement": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+        "approver": "Priya Raman",
+        "decidedOn": "2026-04-14",
+        "replacedBy": null,
+        "itemQuote": "Billing service reads directly from the Orders database",
+        "decisionQuote": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+        "label": "contradicts",
+        "confidence": 1,
+        "gates": {
+          "status": true,
+          "quotes": true,
+          "label": true,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "pass"
+        },
+        "stoppedBy": null
+      }
+    },
+    {
+      "summary": "Add a read replica for the Orders database",
+      "description": "Add a read replica for the Orders database.",
+      "state": "related",
+      "reason": "This ticket appears to be consistent with ADR-001.",
+      "ms": 1057,
+      "checked": 2,
+      "finding": {
+        "adr": "ADR-001",
+        "statement": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+        "approver": "Priya Raman",
+        "decidedOn": "2026-04-14",
+        "replacedBy": null,
+        "itemQuote": "Add a read replica for the Orders database.",
+        "decisionQuote": "No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.",
+        "label": "consistent",
+        "confidence": 0.99,
+        "gates": {
+          "status": true,
+          "quotes": true,
+          "label": false,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "skipped"
+        },
+        "stoppedBy": "label"
+      }
+    },
+    {
+      "summary": "Log the email address when a signup fails",
+      "description": "Support cannot find failed signups. Write the customer email address to the application logs when signup fails.",
+      "state": "conflict",
+      "reason": "This ticket goes against ADR-005. Both quotes were found word for word.",
+      "ms": 1444,
+      "checked": 4,
+      "finding": {
+        "adr": "ADR-005",
+        "statement": "Application logs must not contain customer email addresses, postal addresses or phone numbers; log the customer ID instead.",
+        "approver": "Sofia Nandakumar",
+        "decidedOn": "2026-06-08",
+        "replacedBy": null,
+        "itemQuote": "Log the email address when a signup fails",
+        "decisionQuote": "Application logs must not contain customer email addresses, postal addresses or phone numbers; log the customer ID instead.",
+        "label": "contradicts",
+        "confidence": 1,
+        "gates": {
+          "status": true,
+          "quotes": true,
+          "label": true,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "pass"
+        },
+        "stoppedBy": null
+      }
+    },
+    {
+      "summary": "Move checkout feature flags to the hosted flag service",
+      "description": "Checkout’s release flags are still YAML files in the config repository. Move them to the hosted feature flag service and delete the YAML files.",
+      "state": "related",
+      "reason": "This ticket appears to be consistent with ADR-003.",
+      "ms": 1174,
+      "checked": 5,
+      "finding": {
+        "adr": "ADR-003",
+        "statement": "Feature flags move to a hosted feature flag service, and new flags are no longer added to the config repository.",
+        "approver": "Marcus Webb",
+        "decidedOn": "2026-09-22",
+        "replacedBy": null,
+        "itemQuote": "Move them to the hosted feature flag service and delete the YAML files.",
+        "decisionQuote": "Feature flags move to a hosted feature flag service, and new flags are no longer added to the config repository.",
+        "label": "consistent",
+        "confidence": 1,
+        "gates": {
+          "status": true,
+          "quotes": true,
+          "label": false,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "skipped"
+        },
+        "stoppedBy": "label"
+      }
+    },
+    {
+      "summary": "Partner API: add webhooks for shipped orders",
+      "description": "Partners poll for shipping updates. Send them a webhook instead.\n\nOut of scope\nA public GraphQL endpoint for partners.",
+      "state": "none",
+      "reason": "ADR-006 does not cover what this ticket does.",
+      "ms": 989,
+      "checked": 4,
+      "finding": {
+        "adr": "ADR-006",
+        "statement": "We will not offer a public GraphQL endpoint; the partner-facing API remains versioned REST.",
+        "approver": "Daniel Cho",
+        "decidedOn": "2026-07-27",
+        "replacedBy": null,
+        "itemQuote": null,
+        "decisionQuote": null,
+        "label": "unrelated",
+        "confidence": 1,
+        "gates": {
+          "status": true,
+          "quotes": false,
+          "label": false,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "skipped"
+        },
+        "stoppedBy": "label"
+      }
+    },
+    {
+      "summary": "Retry failed refunds automatically",
+      "description": "When a refund request times out, send it again up to three times. Skip the idempotency key on retries so the payments service accepts them.",
+      "state": "conflict",
+      "reason": "This ticket goes against ADR-004. Both quotes were found word for word.",
+      "ms": 1716,
+      "checked": 4,
+      "finding": {
+        "adr": "ADR-004",
+        "statement": "Every request that creates a charge or a refund must carry an idempotency key, and the payments service rejects requests without one.",
+        "approver": "Lena Ortiz",
+        "decidedOn": "2026-05-19",
+        "replacedBy": null,
+        "itemQuote": "Skip the idempotency key on retries so the payments service accepts them.",
+        "decisionQuote": "Every request that creates a charge or a refund must carry an idempotency key, and the payments service rejects requests without one.",
+        "label": "contradicts",
+        "confidence": 1,
+        "gates": {
+          "status": true,
+          "quotes": true,
+          "label": true,
+          "confidence": true,
+          "sharedTag": true,
+          "secondPass": "pass"
+        },
+        "stoppedBy": null
+      }
+    }
+  ]
+}
