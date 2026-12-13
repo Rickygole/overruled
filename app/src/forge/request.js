@@ -38,14 +38,16 @@ export async function request(product, as, url, { method = 'GET', body } = {}) {
   }
 }
 
-/** True when the request succeeds, false when the caller may not see the object. */
+/** True when the request succeeds, false when the caller may not see the object. Throws on outages. */
 export async function canRead(promise) {
   try {
     await promise;
     return true;
   } catch (error) {
     if (isAuthNeeded(error)) throw error;
-    // Anything else, including 403, 404 and outages, hides the content.
+    // An outage or a rate limit is not an answer. Calling it "cannot read" would turn a failed
+    // search into "there is no recorded decision".
+    if (!(error instanceof HttpError) || error.status === 429 || error.status >= 500) throw error;
     return false;
   }
 }
