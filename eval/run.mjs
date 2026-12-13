@@ -130,8 +130,9 @@ function checkLock(evalDir) {
 
 /** Baseline with no model: flag the best-ranked active decision that shares a strong tag. */
 function keywordOnly(engine, item, decisions, today) {
-  const hit = engine.retrieveCandidates(item, decisions, { k: 5, today }).find(
-    (c) => engine.effectiveStatus(c.decision, today) === 'active' && c.sharedTags.some((t) => engine.isStrongTag(t)),
+  const active = decisions.filter((d) => engine.effectiveStatus(d, today) === 'active');
+  const hit = engine.retrieveCandidates(item, active, { k: 5, today }).find(
+    (c) => c.sharedTags.some((t) => engine.isStrongTag(t)),
   );
   const findings = hit ? [{ decisionId: hit.decision.id, state: 'conflict' }] : [];
   return { state: hit ? 'conflict' : 'none', findings, error: null, llmCalls: 0 };
@@ -172,8 +173,8 @@ export async function runEval({
   let classifyCalls = 0;
   let tokens = 0;
   for (const c of cases) {
-    const cands = engine.retrieveCandidates(c.item, decisions, { k: 5, today: cfg.today })
-      .map((x) => x.decision).filter((d) => engine.effectiveStatus(d, cfg.today) === 'active');
+    const active = decisions.filter((d) => engine.effectiveStatus(d, cfg.today) === 'active');
+    const cands = engine.retrieveCandidates(c.item, active, { k: 5, today: cfg.today }).map((x) => x.decision);
     if (!cands.length) continue;
     classifyCalls += 1;
     const p = engine.classifyPrompt(c.item, cands);
