@@ -191,7 +191,8 @@
   <div class="wrap">
     <div class="prose">
       <h2 id="eval-title">Evaluation</h2>
-      <p>The test cases are labelled and locked in the repository before any prompt tuning. Prompts and the threshold are tuned on a separate development split, and results are reported from one run on the held-out test split. The same production code runs in the eval, so the numbers describe the shipped checks rather than a copy of them. One person made all the labels.</p>
+      <p>The method: test cases are labelled and locked in the repository before any prompt tuning. Prompts and the threshold are tuned on a separate development split, and results come from one run on the held-out test split. The eval runs the same check code as the app, so the numbers describe the shipped checks rather than a copy of them. One person makes all the labels.</p>
+      <p>The table compares keyword overlap alone, the model alone, Overruled without the second pass, and the full set of checks. Each rate is shown with the raw counts behind it.</p>
     </div>
     <div class="eval" data-eval aria-live="polite">
       <p class="eval-empty"><strong>Not yet run.</strong> No results file is published yet. Numbers will appear here from <code>data/eval-results.json</code> after the held-out run, with raw counts.</p>
