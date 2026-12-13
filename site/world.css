@@ -97,7 +97,8 @@ kbd { font: inherit; opacity: 0.75; }
 [data-case="1"] .when-1 { display: block; }
 
 .home .button { border-radius: 0.9rem; }
-.after { position: relative; z-index: 2; background: #fff; }
+.after, .home footer { position: relative; z-index: 2; }
+.after { background: #fff; }
 
 @media (min-width: 64rem) { .call { left: var(--edge); width: calc(50% - var(--edge) - 0.75rem); transform: translate(0, -50%); animation-name: in-left; } }
 @keyframes in-up { from { transform: translate(-50%, 2rem) scale(0.9); opacity: 0; } }
