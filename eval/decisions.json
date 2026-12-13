@@ -1,0 +1,981 @@
+{
+ "today": "2026-12-13",
+ "note": "Synthetic. One person wrote every decision, ticket and label.",
+ "decisions": [
+  {
+   "id": "DEC-D01",
+   "split": "dev",
+   "statement": "The route planner gets driver data only through the Driver service API and never queries the drivers database directly.",
+   "rationale": "The Driver team must be able to change its schema without coordinating with route planning.",
+   "approver": "Hannah Kessler",
+   "decidedOn": "2026-03-09",
+   "reviewOn": "2027-03-09",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "drivers-db",
+    "driver-service",
+    "route-planner"
+   ],
+   "scope": "Route planner access to driver data",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D01",
+     "url": "https://example.invalid/browse/DEV-D01",
+     "quote": "The route planner gets driver data only through the Driver service API and never queries the drivers database directly. The Driver team must be able to change its schema without coordinating with route planning. Approved by Hannah Kessler.",
+     "quoteHash": "76e995ff42f609eb28881f67639d88e9b5c0b66f9336d55143355506ce56c4fd"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-03-09T00:00:00Z"
+   },
+   "createdAt": "2026-03-09T00:00:00Z"
+  },
+  {
+   "id": "DEC-D02",
+   "split": "dev",
+   "statement": "All timestamps are stored in UTC, and conversion to local time happens only when they are displayed.",
+   "rationale": "Depots span three time zones and local values made shift reports wrong twice a year.",
+   "approver": "Tomas Reyes",
+   "decidedOn": "2026-02-17",
+   "reviewOn": "2027-02-17",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "timestamps",
+    "utc",
+    "time-zones"
+   ],
+   "scope": "Every persisted timestamp",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D02",
+     "url": "https://example.invalid/browse/DEV-D02",
+     "quote": "All timestamps are stored in UTC, and conversion to local time happens only when they are displayed. Depots span three time zones and local values made shift reports wrong twice a year. Approved by Tomas Reyes.",
+     "quoteHash": "ab5220f7cdc7288f394a7a38f98fb1dcdeae7fe9ab8bc26a9b0ee28cdc48f42e"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-02-17T00:00:00Z"
+   },
+   "createdAt": "2026-02-17T00:00:00Z"
+  },
+  {
+   "id": "DEC-D03",
+   "split": "dev",
+   "statement": "The driver app must let a driver complete a delivery with no network connection and sync the confirmation later.",
+   "rationale": "Many loading bays and stairwells have no signal.",
+   "approver": "Hannah Kessler",
+   "decidedOn": "2026-04-02",
+   "reviewOn": "2027-04-02",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "driver-app",
+    "offline-sync",
+    "delivery-confirmation"
+   ],
+   "scope": "Delivery completion flow in the driver app",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D03",
+     "url": "https://example.invalid/browse/DEV-D03",
+     "quote": "The driver app must let a driver complete a delivery with no network connection and sync the confirmation later. Many loading bays and stairwells have no signal. Approved by Hannah Kessler.",
+     "quoteHash": "00398f28dbf9cdde9ad2e3d2b5b904e6949efe89bd570ba56970bfa1a1201d07"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-04-02T00:00:00Z"
+   },
+   "createdAt": "2026-04-02T00:00:00Z"
+  },
+  {
+   "id": "DEC-D04",
+   "split": "dev",
+   "statement": "Our services never store or log full card numbers; we keep only the payment provider's token.",
+   "rationale": "Holding card numbers would bring the whole platform into PCI audit scope.",
+   "approver": "Nadia Farouk",
+   "decidedOn": "2026-01-26",
+   "reviewOn": "2027-01-26",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "card-data",
+    "payment-tokens",
+    "checkout-service"
+   ],
+   "scope": "All services and logs",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D04",
+     "url": "https://example.invalid/browse/DEV-D04",
+     "quote": "Our services never store or log full card numbers; we keep only the payment provider's token. Holding card numbers would bring the whole platform into PCI audit scope. Approved by Nadia Farouk.",
+     "quoteHash": "a1bdb4106a09922069d3fb210c50af33c9e929051ec365c47f80b8f30b142f6a"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-01-26T00:00:00Z"
+   },
+   "createdAt": "2026-01-26T00:00:00Z"
+  },
+  {
+   "id": "DEC-D05",
+   "split": "dev",
+   "statement": "Production schema changes are applied only by migration files run from the CI pipeline, never by hand.",
+   "rationale": "A hand-run ALTER TABLE left staging and production different for a month.",
+   "approver": "Tomas Reyes",
+   "decidedOn": "2026-05-12",
+   "reviewOn": "2027-05-12",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "production-db",
+    "schema-migrations",
+    "ci-pipeline"
+   ],
+   "scope": "Production databases only; local and throwaway preview databases are free to edit",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D05",
+     "url": "https://example.invalid/browse/DEV-D05",
+     "quote": "Production schema changes are applied only by migration files run from the CI pipeline, never by hand. A hand-run ALTER TABLE left staging and production different for a month. Approved by Tomas Reyes.",
+     "quoteHash": "b65fd2606debd32b990a3056c60510b65df9863b4762cafa234b19484dddcd07"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-05-12T00:00:00Z"
+   },
+   "createdAt": "2026-05-12T00:00:00Z"
+  },
+  {
+   "id": "DEC-D06",
+   "split": "dev",
+   "statement": "Delivery status text messages are sent only between 08:00 and 21:00 in the recipient's local time.",
+   "rationale": "Night-time messages drove most of the complaints in May.",
+   "approver": "Priyanka Sen",
+   "decidedOn": "2026-06-15",
+   "reviewOn": "2027-06-15",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "sms-notifications",
+    "notification-service",
+    "quiet-hours"
+   ],
+   "scope": "Delivery status messages; one-time passcodes are exempt",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D06",
+     "url": "https://example.invalid/browse/DEV-D06",
+     "quote": "Delivery status text messages are sent only between 08:00 and 21:00 in the recipient's local time. Night-time messages drove most of the complaints in May. Approved by Priyanka Sen.",
+     "quoteHash": "843b56ec6d444f19ad19628566ff916f006d6772b0a8277a3878d995d1b6a054"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-06-15T00:00:00Z"
+   },
+   "createdAt": "2026-06-15T00:00:00Z"
+  },
+  {
+   "id": "DEC-D07",
+   "split": "dev",
+   "statement": "Proof-of-delivery photos larger than 2 MB are rejected by the upload API, and the app compresses them first.",
+   "rationale": "Drivers on prepaid plans were running out of data mid-shift.",
+   "approver": "Nadia Farouk",
+   "decidedOn": "2026-07-07",
+   "reviewOn": "2027-07-07",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "proof-of-delivery",
+    "photo-upload",
+    "driver-app"
+   ],
+   "scope": "Photo uploads from the driver app",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D07",
+     "url": "https://example.invalid/browse/DEV-D07",
+     "quote": "Proof-of-delivery photos larger than 2 MB are rejected by the upload API, and the app compresses them first. Drivers on prepaid plans were running out of data mid-shift. Approved by Nadia Farouk.",
+     "quoteHash": "25fa7b974d4747b339e413e2e43ecec2649ec4bf68e39d6c8f56b85e78a3695a"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-07-07T00:00:00Z"
+   },
+   "createdAt": "2026-07-07T00:00:00Z"
+  },
+  {
+   "id": "DEC-D08",
+   "split": "dev",
+   "statement": "All asynchronous messaging goes through RabbitMQ, and we will not run Kafka.",
+   "rationale": "We had no one to operate a Kafka cluster.",
+   "approver": "Tomas Reyes",
+   "decidedOn": "2025-11-04",
+   "reviewOn": "2026-11-04",
+   "status": "superseded",
+   "supersedes": null,
+   "supersededBy": "DEC-D09",
+   "entities": [
+    "rabbitmq",
+    "kafka",
+    "messaging"
+   ],
+   "scope": "All services",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D08",
+     "url": "https://example.invalid/browse/DEV-D08",
+     "quote": "All asynchronous messaging goes through RabbitMQ, and we will not run Kafka. We had no one to operate a Kafka cluster. Approved by Tomas Reyes.",
+     "quoteHash": "c1b4c78fd582ec88061a7dfcbc7b7afcc3dbd9f170b60c1c74b5a945f4c89d27"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2025-11-04T00:00:00Z"
+   },
+   "createdAt": "2025-11-04T00:00:00Z"
+  },
+  {
+   "id": "DEC-D09",
+   "split": "dev",
+   "statement": "New event streams are published to Kafka, and no new RabbitMQ queues are created.",
+   "rationale": "Tracking events need replay, which the queues cannot give us, and Kafka is now managed by the platform team.",
+   "approver": "Tomas Reyes",
+   "decidedOn": "2026-08-18",
+   "reviewOn": "2027-08-18",
+   "status": "active",
+   "supersedes": "DEC-D08",
+   "supersededBy": null,
+   "entities": [
+    "rabbitmq",
+    "kafka",
+    "messaging"
+   ],
+   "scope": "New producers and consumers; existing queues stay until migrated",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D09",
+     "url": "https://example.invalid/browse/DEV-D09",
+     "quote": "New event streams are published to Kafka, and no new RabbitMQ queues are created. Tracking events need replay, which the queues cannot give us, and Kafka is now managed by the platform team. Approved by Tomas Reyes.",
+     "quoteHash": "ab4d72795400dc3261e3e2d70f980b3b1533f909c6bf6cb20bc0b7a2c2498d94"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-08-18T00:00:00Z"
+   },
+   "createdAt": "2026-08-18T00:00:00Z"
+  },
+  {
+   "id": "DEC-D10",
+   "split": "dev",
+   "statement": "The driver app keeps supporting Android 8, and we will not raise the minimum version.",
+   "rationale": "A third of subcontractor handsets still ran Android 8.",
+   "approver": "Priyanka Sen",
+   "decidedOn": "2025-08-11",
+   "reviewOn": "2026-08-11",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "driver-app",
+    "android-8",
+    "minimum-os"
+   ],
+   "scope": "Driver app builds",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D10",
+     "url": "https://example.invalid/browse/DEV-D10",
+     "quote": "The driver app keeps supporting Android 8, and we will not raise the minimum version. A third of subcontractor handsets still ran Android 8. Approved by Priyanka Sen.",
+     "quoteHash": "1de8c1ce20760745fa274c4a65da8efbac9609b2823ad04426e1da4bb72e4ed2"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2025-08-11T00:00:00Z"
+   },
+   "createdAt": "2025-08-11T00:00:00Z"
+  },
+  {
+   "id": "DEC-D11",
+   "split": "dev",
+   "statement": "The dispatcher console stays a single React application, and we will not split it into micro frontends.",
+   "rationale": "Four engineers cannot carry the build and versioning overhead.",
+   "approver": "Hannah Kessler",
+   "decidedOn": "2026-09-01",
+   "reviewOn": "2027-09-01",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "dispatcher-console",
+    "micro-frontends",
+    "react"
+   ],
+   "scope": "Dispatcher web console",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D11",
+     "url": "https://example.invalid/browse/DEV-D11",
+     "quote": "The dispatcher console stays a single React application, and we will not split it into micro frontends. Four engineers cannot carry the build and versioning overhead. Approved by Hannah Kessler.",
+     "quoteHash": "da1c4279a72fa9f67c1fd4ba12c405a82aa1b5ffcd6d4705592ead2de7cb9215"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-09-01T00:00:00Z"
+   },
+   "createdAt": "2026-09-01T00:00:00Z"
+  },
+  {
+   "id": "DEC-D12",
+   "split": "dev",
+   "statement": "Raw GPS traces are deleted after 30 days.",
+   "rationale": "Keeping them longer is a privacy liability.",
+   "approver": "Priyanka Sen",
+   "decidedOn": "2026-11-20",
+   "reviewOn": "2027-11-20",
+   "status": "proposed",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "gps-traces",
+    "data-retention"
+   ],
+   "scope": "Raw driver location data",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "DEV-D12",
+     "url": "https://example.invalid/browse/DEV-D12",
+     "quote": "Raw GPS traces are deleted after 30 days. Keeping them longer is a privacy liability. Approved by Priyanka Sen.",
+     "quoteHash": "5197d81486f00d2029a3fc69691197a45ee5b98015608d56679160145f51c74c"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": null,
+   "createdAt": "2026-11-20T00:00:00Z"
+  },
+  {
+   "id": "DEC-T01",
+   "split": "test",
+   "statement": "No service reads or writes another service's database; other services' data is reached through their API or events.",
+   "rationale": "Shared tables meant no team could change a column without a company-wide search.",
+   "approver": "Ingrid Solberg",
+   "decidedOn": "2026-03-03",
+   "reviewOn": "2027-03-03",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "service-data-ownership",
+    "scheduling-db",
+    "billing-service",
+    "messaging-service",
+    "records-service"
+   ],
+   "scope": "All backend services",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T01",
+     "url": "https://example.invalid/browse/TEST-T01",
+     "quote": "No service reads or writes another service's database; other services' data is reached through their API or events. Shared tables meant no team could change a column without a company-wide search. Approved by Ingrid Solberg.",
+     "quoteHash": "2571f76316ddfb97b8a543065dcb80e8630a4db233f473a379f71265378c3276"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-03-03T00:00:00Z"
+   },
+   "createdAt": "2026-03-03T00:00:00Z"
+  },
+  {
+   "id": "DEC-T02",
+   "split": "test",
+   "statement": "Patient records, including backups and copies, are stored only in EU regions.",
+   "rationale": "Our clinic contracts and data protection assessment promise EU residency.",
+   "approver": "Kwame Boateng",
+   "decidedOn": "2026-02-24",
+   "reviewOn": "2027-02-24",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "patient-records",
+    "eu-region",
+    "data-residency",
+    "backups"
+   ],
+   "scope": "Any data that identifies a patient",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T02",
+     "url": "https://example.invalid/browse/TEST-T02",
+     "quote": "Patient records, including backups and copies, are stored only in EU regions. Our clinic contracts and data protection assessment promise EU residency. Approved by Kwame Boateng.",
+     "quoteHash": "91b72b75a82ddb18caf4dced4e3d6c17cbb755168d8d62d2b18e9bcb0a9fd0cf"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-02-24T00:00:00Z"
+   },
+   "createdAt": "2026-02-24T00:00:00Z"
+  },
+  {
+   "id": "DEC-T03",
+   "split": "test",
+   "statement": "Clinician sessions are signed out after 15 minutes of inactivity.",
+   "rationale": "Consultation room computers are shared and often left unattended.",
+   "approver": "Kwame Boateng",
+   "decidedOn": "2026-04-20",
+   "reviewOn": "2027-04-20",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "clinician-sessions",
+    "session-timeout",
+    "clinician-app"
+   ],
+   "scope": "Clinician accounts; patient accounts are not covered",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T03",
+     "url": "https://example.invalid/browse/TEST-T03",
+     "quote": "Clinician sessions are signed out after 15 minutes of inactivity. Consultation room computers are shared and often left unattended. Approved by Kwame Boateng.",
+     "quoteHash": "07a308027a472fe7826be9941cfbfc454e442633a593f040c1ac30304e016ae8"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-04-20T00:00:00Z"
+   },
+   "createdAt": "2026-04-20T00:00:00Z"
+  },
+  {
+   "id": "DEC-T04",
+   "split": "test",
+   "statement": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail.",
+   "rationale": "Phones and inboxes are often shared within a family.",
+   "approver": "Mei Tanaka",
+   "decidedOn": "2026-05-06",
+   "reviewOn": "2027-05-06",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "patient-notifications",
+    "clinical-details",
+    "sms-notifications",
+    "email"
+   ],
+   "scope": "Outbound email and SMS to patients; content inside the signed-in portal is not covered",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T04",
+     "url": "https://example.invalid/browse/TEST-T04",
+     "quote": "Emails and text messages to patients never include the appointment reason, diagnosis or any other clinical detail. Phones and inboxes are often shared within a family. Approved by Mei Tanaka.",
+     "quoteHash": "55f8600c16f870921acccfc011e5ed51ea6905a8710daab0e9ddba7b56f65db9"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-05-06T00:00:00Z"
+   },
+   "createdAt": "2026-05-06T00:00:00Z"
+  },
+  {
+   "id": "DEC-T05",
+   "split": "test",
+   "statement": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers.",
+   "rationale": "Rounding drift put invoices a cent off from bank settlements.",
+   "approver": "Rafael Lima",
+   "decidedOn": "2026-01-19",
+   "reviewOn": "2027-01-19",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "money-amounts",
+    "billing-service",
+    "invoices"
+   ],
+   "scope": "All services",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T05",
+     "url": "https://example.invalid/browse/TEST-T05",
+     "quote": "Money amounts are stored and passed between services as integers in minor units, never as floating point numbers. Rounding drift put invoices a cent off from bank settlements. Approved by Rafael Lima.",
+     "quoteHash": "3c3b55186a1168a978dbc19d9af2a1e468b4609c735c219899cd600ada145d53"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-01-19T00:00:00Z"
+   },
+   "createdAt": "2026-01-19T00:00:00Z"
+  },
+  {
+   "id": "DEC-T06",
+   "split": "test",
+   "statement": "A published partner API version never has fields removed or renamed; breaking changes go into a new version.",
+   "rationale": "Clinic software vendors update once or twice a year.",
+   "approver": "Ingrid Solberg",
+   "decidedOn": "2026-06-23",
+   "reviewOn": "2027-06-23",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "partner-api",
+    "api-versioning"
+   ],
+   "scope": "The partner API; internal APIs may change freely",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T06",
+     "url": "https://example.invalid/browse/TEST-T06",
+     "quote": "A published partner API version never has fields removed or renamed; breaking changes go into a new version. Clinic software vendors update once or twice a year. Approved by Ingrid Solberg.",
+     "quoteHash": "e6298391543d355ba098b6f43771535424154ec456ebb508d1d0199216494421"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-06-23T00:00:00Z"
+   },
+   "createdAt": "2026-06-23T00:00:00Z"
+  },
+  {
+   "id": "DEC-T07",
+   "split": "test",
+   "statement": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features.",
+   "rationale": "Clinics must be able to show who cancelled what when a patient disputes a missed-visit fee.",
+   "approver": "Mei Tanaka",
+   "decidedOn": "2026-03-30",
+   "reviewOn": "2027-03-30",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "appointments",
+    "scheduling-db",
+    "soft-delete"
+   ],
+   "scope": "Application features; the legal retention purge after ten years is not covered",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T07",
+     "url": "https://example.invalid/browse/TEST-T07",
+     "quote": "Cancelled or removed appointments are marked with a status and their rows are never deleted by application features. Clinics must be able to show who cancelled what when a patient disputes a missed-visit fee. Approved by Mei Tanaka.",
+     "quoteHash": "fbc5195a79ddf1f921f1687e510ca416e95893eb6129fdafdf816109422b829c"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-03-30T00:00:00Z"
+   },
+   "createdAt": "2026-03-30T00:00:00Z"
+  },
+  {
+   "id": "DEC-T08",
+   "split": "test",
+   "statement": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions.",
+   "rationale": "One vendor's sync loop took booking down for everyone in June.",
+   "approver": "Rafael Lima",
+   "decidedOn": "2026-07-14",
+   "reviewOn": "2027-07-14",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "partner-api",
+    "rate-limit",
+    "api-key"
+   ],
+   "scope": "Partner API traffic",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T08",
+     "url": "https://example.invalid/browse/TEST-T08",
+     "quote": "Each partner API key is limited to 100 requests per minute, with no per-customer exceptions. One vendor's sync loop took booking down for everyone in June. Approved by Rafael Lima.",
+     "quoteHash": "4d4d0513a1890ff55b106cf55339a810a3656e1f66f546b0f0c2f235b2547e96"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-07-14T00:00:00Z"
+   },
+   "createdAt": "2026-07-14T00:00:00Z"
+  },
+  {
+   "id": "DEC-T09",
+   "split": "test",
+   "statement": "We do not deploy to production after 12:00 on Fridays, except for security fixes.",
+   "rationale": "Nobody is on site at clinics to report problems until Monday, but they open Saturday.",
+   "approver": "Ingrid Solberg",
+   "decidedOn": "2026-08-04",
+   "reviewOn": "2027-08-04",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "production-deploy",
+    "release-schedule",
+    "friday"
+   ],
+   "scope": "Production deployments; staging is not covered",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T09",
+     "url": "https://example.invalid/browse/TEST-T09",
+     "quote": "We do not deploy to production after 12:00 on Fridays, except for security fixes. Nobody is on site at clinics to report problems until Monday, but they open Saturday. Approved by Ingrid Solberg.",
+     "quoteHash": "ba6e7f5a8db0d579e2dad08078ea1d22c1c968fcec4bdf607b744c90c40c128e"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-08-04T00:00:00Z"
+   },
+   "createdAt": "2026-08-04T00:00:00Z"
+  },
+  {
+   "id": "DEC-T10",
+   "split": "test",
+   "statement": "Signed-in patient pages load no third-party analytics or advertising scripts.",
+   "rationale": "A tag on a booking page can leak which specialist a patient is seeing.",
+   "approver": "Mei Tanaka",
+   "decidedOn": "2026-09-09",
+   "reviewOn": "2027-09-09",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "patient-portal",
+    "third-party-scripts",
+    "analytics"
+   ],
+   "scope": "Pages behind patient sign-in; the public marketing site is not covered",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T10",
+     "url": "https://example.invalid/browse/TEST-T10",
+     "quote": "Signed-in patient pages load no third-party analytics or advertising scripts. A tag on a booking page can leak which specialist a patient is seeing. Approved by Mei Tanaka.",
+     "quoteHash": "cc55081e6ad8226bacce27a1ceee1aedc7ecfad4545ebf47bffeefde6a84d209"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-09-09T00:00:00Z"
+   },
+   "createdAt": "2026-09-09T00:00:00Z"
+  },
+  {
+   "id": "DEC-T11",
+   "split": "test",
+   "statement": "We build and keep our own authentication and will not use an external identity provider.",
+   "rationale": "Per-user pricing was too high for patient accounts.",
+   "approver": "Kwame Boateng",
+   "decidedOn": "2025-10-13",
+   "reviewOn": "2026-10-13",
+   "status": "superseded",
+   "supersedes": null,
+   "supersededBy": "DEC-T12",
+   "entities": [
+    "authentication",
+    "identity-provider",
+    "passwords"
+   ],
+   "scope": "Staff and patient login",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T11",
+     "url": "https://example.invalid/browse/TEST-T11",
+     "quote": "We build and keep our own authentication and will not use an external identity provider. Per-user pricing was too high for patient accounts. Approved by Kwame Boateng.",
+     "quoteHash": "fe03034bca27e2b4f0c9f55273e0c66caf94d4d2debb67b8d53984a9e8b5d382"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2025-10-13T00:00:00Z"
+   },
+   "createdAt": "2025-10-13T00:00:00Z"
+  },
+  {
+   "id": "DEC-T12",
+   "split": "test",
+   "statement": "Staff and patient sign-in moves to an external identity provider, and no service of ours stores new passwords.",
+   "rationale": "Keeping up with passkeys and breach checks ourselves cost more than the licence.",
+   "approver": "Kwame Boateng",
+   "decidedOn": "2026-08-27",
+   "reviewOn": "2027-08-27",
+   "status": "active",
+   "supersedes": "DEC-T11",
+   "supersededBy": null,
+   "entities": [
+    "authentication",
+    "identity-provider",
+    "passwords"
+   ],
+   "scope": "Staff and patient login",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T12",
+     "url": "https://example.invalid/browse/TEST-T12",
+     "quote": "Staff and patient sign-in moves to an external identity provider, and no service of ours stores new passwords. Keeping up with passkeys and breach checks ourselves cost more than the licence. Approved by Kwame Boateng.",
+     "quoteHash": "030b33d1c6bd5d675be2939df4edd2d669f4255341ff46d63253a591650d1eb2"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-08-27T00:00:00Z"
+   },
+   "createdAt": "2026-08-27T00:00:00Z"
+  },
+  {
+   "id": "DEC-T13",
+   "split": "test",
+   "statement": "Background jobs run from cron on the jobs server, and we will not introduce a workflow engine.",
+   "rationale": "There were only five jobs and one person looking after them.",
+   "approver": "Rafael Lima",
+   "decidedOn": "2025-06-16",
+   "reviewOn": "2026-06-16",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "background-jobs",
+    "cron",
+    "workflow-engine"
+   ],
+   "scope": "All scheduled work",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T13",
+     "url": "https://example.invalid/browse/TEST-T13",
+     "quote": "Background jobs run from cron on the jobs server, and we will not introduce a workflow engine. There were only five jobs and one person looking after them. Approved by Rafael Lima.",
+     "quoteHash": "3000b3c4c2db623fa3b3fe530865d979255f7f949e8c92313ac6fb714f17cc1d"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2025-06-16T00:00:00Z"
+   },
+   "createdAt": "2025-06-16T00:00:00Z"
+  },
+  {
+   "id": "DEC-T14",
+   "split": "test",
+   "statement": "Clinic data imports arrive as CSV files over SFTP, and we will not offer inbound webhooks.",
+   "rationale": "The three clinic vendors at the time could only export files.",
+   "approver": "Mei Tanaka",
+   "decidedOn": "2025-09-22",
+   "reviewOn": "2026-09-22",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "clinic-imports",
+    "sftp",
+    "webhooks"
+   ],
+   "scope": "Data coming from clinic systems",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T14",
+     "url": "https://example.invalid/browse/TEST-T14",
+     "quote": "Clinic data imports arrive as CSV files over SFTP, and we will not offer inbound webhooks. The three clinic vendors at the time could only export files. Approved by Mei Tanaka.",
+     "quoteHash": "5cdf1334875f880ba785a7a57825f91424dd0fe3c826483a0b2147c6d4066cd9"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2025-09-22T00:00:00Z"
+   },
+   "createdAt": "2025-09-22T00:00:00Z"
+  },
+  {
+   "id": "DEC-T15",
+   "split": "test",
+   "statement": "New services use PostgreSQL, and we will not add MongoDB or another document database.",
+   "rationale": "The on-call rotation can only be expected to know one database well.",
+   "approver": "Ingrid Solberg",
+   "decidedOn": "2026-04-08",
+   "reviewOn": "2027-04-08",
+   "status": "active",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "postgres",
+    "mongodb",
+    "new-services"
+   ],
+   "scope": "Primary data stores of new services",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T15",
+     "url": "https://example.invalid/browse/TEST-T15",
+     "quote": "New services use PostgreSQL, and we will not add MongoDB or another document database. The on-call rotation can only be expected to know one database well. Approved by Ingrid Solberg.",
+     "quoteHash": "c9d15761d72d6b51b85aee987d743eb34fde8bf353ffeadf454ab015cb363f81"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": {
+    "accountId": "eval",
+    "at": "2026-04-08T00:00:00Z"
+   },
+   "createdAt": "2026-04-08T00:00:00Z"
+  },
+  {
+   "id": "DEC-T16",
+   "split": "test",
+   "statement": "All repositories are merged into one monorepo.",
+   "rationale": "Cross-service changes need several pull requests today.",
+   "approver": "Rafael Lima",
+   "decidedOn": "2026-11-25",
+   "reviewOn": "2027-11-25",
+   "status": "proposed",
+   "supersedes": null,
+   "supersededBy": null,
+   "entities": [
+    "monorepo",
+    "repositories"
+   ],
+   "scope": "Source control",
+   "evidence": [
+    {
+     "sourceType": "jira-issue",
+     "sourceId": "TEST-T16",
+     "url": "https://example.invalid/browse/TEST-T16",
+     "quote": "All repositories are merged into one monorepo. Cross-service changes need several pull requests today. Approved by Rafael Lima.",
+     "quoteHash": "aede4845d4db54f1f5881f91a7d8c5660df52950aca6010721d95ab3082dcd4d"
+    }
+   ],
+   "extractedBy": {
+    "by": "demo-bundle"
+   },
+   "confirmedBy": null,
+   "createdAt": "2026-11-25T00:00:00Z"
+  }
+ ]
+}
