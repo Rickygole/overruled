@@ -4,8 +4,7 @@ Overruled checks planned work against decisions a team has recorded from Jira an
 recorded decisions only. It quotes its evidence word for word, and it abstains when it cannot
 prove a conflict.
 
-Status: in development. The tools below are the planned interface. Check the tool list your MCP
-client reports, and trust that over this file if they differ.
+Check the tool list your MCP client reports, and trust that over this file if they differ.
 
 ## Connect
 
