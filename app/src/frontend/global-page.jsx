@@ -3,7 +3,7 @@
 //   Eval       committed results from the held-out test, plus a live 3-case sample
 //   Settings   what to check, how strict to be, the demo set and the model
 import React, { useState } from 'react';
-import ForgeReconciler, { Box, Heading, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss } from '@forge/react';
+import ForgeReconciler, { Box, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss } from '@forge/react';
 import { DecisionsTab } from './components/DecisionsTab';
 import { EvalTab } from './components/EvalTab';
 import { SettingsTab } from './components/SettingsTab';
@@ -21,15 +21,10 @@ const App = () => {
     <Box xcss={pageStyle}>
       <Stack space="space.300">
         <Box xcss={measure}>
-          <Stack space="space.100">
-            <Heading size="xlarge" as="h1">
-              Overruled
-            </Heading>
-            <Text color="color.text.subtle">
-              Decisions your team has recorded. New and edited issues in watched projects are checked
-              against the active ones. A conflict is flagged only when it can be proven from the source.
-            </Text>
-          </Stack>
+          <Text color="color.text.subtle">
+            Decisions your team has recorded. New and edited issues in watched projects are checked
+            against the active ones. A conflict is flagged only when it can be proven from the source.
+          </Text>
         </Box>
         <Tabs id="overruled-tabs">
           <TabList>
