@@ -33,9 +33,9 @@
   // data/eval-results.json is written by eval/run.mjs. Until it holds a finished
   // run, the page keeps saying the test has not been run.
   var NAMES = {
-    'keyword-only': 'Matching words only',
-    'llm-alone': 'Model with no checks',
-    'no-second-pass': 'Overruled, minus the last check',
+    keywordOnly: 'Matching words only',
+    llmAlone: 'Model with no checks',
+    noSecondPass: 'Overruled, minus the last check',
     full: 'Overruled'
   };
   var box = document.querySelector('[data-eval]');
