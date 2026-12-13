@@ -69,7 +69,8 @@ export function applyGates(item, cand, cls, second, cfg) {
     quotes: Boolean(itemCheck.quote && decisionQuote),
     label: cls?.label === 'contradicts',
     confidence: typeof cls?.confidence === 'number' && cls.confidence >= threshold,
-    sharedTag: sharedTags.some(isStrongTag),
+    // Same subject: a shared specific name, or an explicit "no" from the second pass.
+    sharedTag: sharedTags.some(isStrongTag) || second?.bothCanBeTrue === 'no',
     secondPass: 'skipped',
   };
   if (second) gates.secondPass = second.bothCanBeTrue === 'yes' ? 'fail' : 'pass';
@@ -96,7 +97,7 @@ export function applyGates(item, cand, cls, second, cfg) {
     })[cls.label],
     confidence: () => `A possible conflict with ${decision.id}, but confidence ${cls.confidence.toFixed(2)} is below the ${threshold} threshold.`,
     sharedTag: () => (cls
-      ? `The ticket and ${decision.id} name no specific system or topic in common, so no conflict is raised.`
+      ? `The ticket and ${decision.id} name no specific system or topic in common, and a second check did not settle it, so no conflict is raised.`
       : `${decision.id} shares no specific system or topic with this ticket, so the model was not asked.`),
     secondPass: () => `A second check found that the ticket and ${decision.id} can both be true.${second.reason ? ` ${second.reason}` : ''}`,
   };

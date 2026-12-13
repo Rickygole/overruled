@@ -4,7 +4,6 @@ import { LlmError } from './llm.js';
 import { parseClassification, parseSecondPass } from './parse.js';
 import { classifyPrompt, PROMPT_VERSION, secondPassPrompt } from './prompts.js';
 import { retrieveCandidates } from './retrieve.js';
-import { isStrongTag } from './tags.js';
 import { normalizeText, sha256Hex } from './text.js';
 
 const CLASSIFY_MAX_TOKENS = 2000;
@@ -81,8 +80,7 @@ export async function checkItem(item, decisions, llm, cfg) {
   }
 
   try {
-    // With gates on, nothing without a shared tag can be raised, so such a ticket costs no call.
-    const worthAsking = cands.length > 0 && (!useGates || cands.some((c) => c.sharedTags.some(isStrongTag)));
+    const worthAsking = cands.length > 0;
     let verdicts = new Map();
     if (worthAsking) {
       const json = await ask('classify', classifyPrompt(item, cands.map((c) => c.decision)), CLASSIFY_MAX_TOKENS);
@@ -94,7 +92,8 @@ export async function checkItem(item, decisions, llm, cfg) {
       const cls = verdicts.get(cand.decision.id) ?? null;
       let finding = applyGates(item, cand, cls, null, gateCfg);
       if (!useGates) finding = ungated(finding);
-      else if (secondPass && finding.state === 'conflict') {
+      else if (secondPass && (finding.state === 'conflict' || finding.stoppedBy === 'sharedTag') && cls) {
+        // Without a shared name, only an explicit "no" here can show both texts are about one thing.
         const json = await ask('second', secondPassPrompt(item, cand.decision, finding), SECOND_MAX_TOKENS);
         finding = applyGates(item, cand, cls, parseSecondPass(json), gateCfg);
       }

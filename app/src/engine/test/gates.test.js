@@ -105,6 +105,14 @@ test('label, confidence, sharedTag and second pass each stop on their own', () =
   }
 });
 
+test('without a shared name, only an explicit no from the second pass shows one subject', () => {
+  const c = cand({}, []);
+  stopped(run({}, { c, second: { bothCanBeTrue: 'no', reason: '' } }), null, 'conflict');
+  stopped(run({}, { c, second: { bothCanBeTrue: 'unsure', reason: '' } }), 'sharedTag', 'none');
+  stopped(run({}, { c, second: { bothCanBeTrue: 'yes', reason: '' } }), 'sharedTag', 'none');
+  stopped(run({ confidence: 0.5 }, { c, second: { bothCanBeTrue: 'no', reason: '' } }), 'confidence', 'related');
+});
+
 test('the first failing gate wins', () => {
   stopped(run({ confidence: 0.1, label: 'consistent' }), 'label', 'related');
   stopped(run({ confidence: 0.1, itemQuote: 'not in the ticket at all' }), 'quotes', 'related');

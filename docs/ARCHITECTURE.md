@@ -147,7 +147,7 @@ buildCommentAdf(result: CheckResult, d: Decision, panelHint: string): object  //
 ```
 Gate order (each one can stop the finding): `status` (only `active` passes; stale and superseded stop
 here), `quotes` (both quotes verified), `label` (`contradicts`), `confidence` (>= threshold),
-`sharedTag` (at least one strong shared tag), `secondPass` (passes unless the answer is `yes`;
+`sharedTag` (a strong shared tag, or an explicit `no` from the second pass when none is shared), `secondPass` (passes unless the answer is `yes`;
 tunable on dev only). Keep issue text to at most 4,000 chars and each classify call to about 2,500
 tokens (8k TPM limit).
 
