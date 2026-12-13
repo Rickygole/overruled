@@ -7,7 +7,7 @@ Text for the Devpost form, then the video script. Deadline: Tuesday 22 December 
 - **Name:** Overruled
 - **Tagline:** Cite the decision, or stay quiet.
 - **Category:** Apps for Software Teams
-- **Bonus:** Atlassian MCP
+- **Bonus:** Best Agents (a `rovo:agent` and three reusable actions) and Atlassian MCP (a `rovo:mcp` module)
 - **Website:** https://overruled-henna.vercel.app
 - **Code:** https://github.com/Rickygole/overruled
 - **App ID:** 2a6764b1-b1e8-46df-92e0-d4f100f5700d
@@ -112,5 +112,5 @@ Cut any row that doesn't work on the day. The MCP row needs outside access turne
 - [ ] The two demo issues give the same answers three times in a row
 - [ ] Video is public and plays in a private window
 - [ ] Results on the site, in the app and here match
-- [ ] Category and the MCP bonus are both selected
+- [ ] Category, the agent bonus and the MCP bonus are all selected
 - [ ] Submitted by Monday 21 December, a day early
