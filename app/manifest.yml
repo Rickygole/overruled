@@ -9,13 +9,8 @@ app:
       required: true
     confluence:
       required: false
-  rovo:
-    tag: overrule
-    description: Checks Jira work against recorded team decisions; cites or abstains.
-    keywords:
-      - decisions
-      - adr
-      - conflict-check
+  # app.rovo metadata (tag, description, keywords) is required alongside rovo:mcp from Jan 5 2027.
+  # It is left out because the manifest validator in Forge CLI 16.1.0 rejects the property.
 
 modules:
   jira:issuePanel:

@@ -1,5 +1,6 @@
 // Turns the bundled demo corpus into Decision records. No Forge imports, so it is testable in Node.
-import { decisionId, evidence as evidenceOf, addMonths } from '../engine/index.js';
+import { decisionId, addMonths } from '../engine/index.js';
+import { evidence as evidenceOf } from '../engine/decisions.js';
 
 /**
  * @param {object[]} adrs corpus.json `adrs`

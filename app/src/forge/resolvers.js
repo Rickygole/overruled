@@ -181,7 +181,7 @@ resolver.define('listDecisionComments', async (req) => {
   const comments = await jira.listComments(issueKeyFrom(req), 'user');
   return {
     comments: comments
-      .filter((c) => !c.restricted && hasDecisionLanguage(c.text))
+      .filter((c) => !c.restricted && !c.byApp && hasDecisionLanguage(c.text))
       .map((c) => ({ id: c.id, excerpt: p.excerpt(c.text), author: c.author, created: c.created })),
   };
 });
@@ -208,6 +208,7 @@ resolver.define('recordFromComment', async (req) => {
   ]);
   if (issue.securityLevel) throw new p.InputError('Issues with a security level are not captured.');
   if (comment.restricted) throw new p.InputError('Restricted comments are not captured.');
+  if (comment.byApp) throw new p.InputError('Comments written by apps are not captured.');
   if (!settings.watchedProjects.includes(issue.projectKey)) {
     throw new p.InputError(`${issue.projectKey} is not a watched project. An admin can add it in Overruled settings.`);
   }

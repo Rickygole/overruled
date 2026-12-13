@@ -43,10 +43,8 @@ export async function reconcile(issueKey, result, { projectKey, decisions, setti
     for (const finding of conflicts) {
       const decision = decisions.find((d) => d.id === finding.decisionId);
       if (!decision) continue;
-      // Model reasoning is shared across candidates, so it is only kept when there was just one.
-      const only = { ...finding, reasoning: result.findings.length > 1 ? '' : finding.reasoning };
       const adf = (await canQuote(decision, projectKey))
-        ? buildCommentAdf({ ...result, reason: finding.reason, findings: [only] }, decision, PANEL_HINT)
+        ? buildCommentAdf(result, decision, PANEL_HINT)
         : redactedConflictAdf(decision.id);
       await upsertComment(issueKey, decision.id, adf);
     }

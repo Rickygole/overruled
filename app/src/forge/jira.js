@@ -49,6 +49,7 @@ const toComment = (c) => ({
   author: c.author?.displayName ?? 'unknown',
   created: c.created,
   restricted: isRestrictedComment(c),
+  byApp: c.author?.accountType === 'app',
 });
 
 export async function readComment(issueKey, commentId, as) {
