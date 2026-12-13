@@ -75,3 +75,14 @@ test('cache freshness and dismissal depend on the content hash', () => {
   assert.equal(p.openConflicts(result, fb).length, 0);
   assert.equal(p.openConflicts({ ...result, contentHash: 'new' }, fb).length, 1);
 });
+
+test('the side bar label never shows a failed or dismissed check as a live conflict', () => {
+  const label = (r, o) => p.statusLabel(r, o).label;
+  assert.equal(label(null), 'Not checked');
+  assert.equal(label({ state: 'conflict' }, { checking: true, open: 1 }), 'Checking');
+  assert.equal(label({ state: 'error', error: { kind: 'http' } }), 'Check failed');
+  assert.equal(label({ state: 'conflict' }, { open: 1 }), 'Conflict');
+  assert.equal(label({ state: 'conflict' }, { open: 0 }), 'Dismissed');
+  assert.equal(label({ state: 'related' }), 'Related, not proven');
+  assert.equal(label({ state: 'none' }), 'Nothing found');
+});

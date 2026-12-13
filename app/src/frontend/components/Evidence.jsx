@@ -1,7 +1,7 @@
 // Quotes are the product. These components show a decision's words and an issue's words exactly as
 // they appear in their sources, side by side, with who approved the decision and where it came from.
 import React from 'react';
-import { Box, Inline, Link, Stack, Text, xcss } from '@forge/react';
+import { Box, Inline, Link, Stack, Text, useProductContext, xcss } from '@forge/react';
 import { formatDate, pickEvidence, sourceName } from './copy';
 
 // A quote is set off by a rule on its leading edge, the same convention as a blockquote. The rule
@@ -23,6 +23,8 @@ const ruleStyles = {
 
 // Two equal columns. minWidth 0 lets long words wrap instead of pushing the column wider.
 const halfStyle = xcss({ width: '50%', minWidth: '0' });
+const fullStyle = xcss({ width: '100%' });
+const SIDE_BAR_MODULE = 'overruled-context';
 
 /**
  * One quote with a small label above it.
@@ -65,13 +67,18 @@ export function Quote({ label, text, missing, tone = 'neutral', footer, paraphra
  * - conflict: true to mark the issue side as the one that breaks the decision.
  */
 export function EvidencePair({ decision, finding, conflict = false }) {
+  // The side bar is too narrow for two columns, so the quotes stack there.
+  const context = useProductContext();
+  const narrow = context?.moduleKey === SIDE_BAR_MODULE;
+  const Row = narrow ? Stack : Inline;
+  const cell = narrow ? fullStyle : halfStyle;
   const hidden = !decision || decision.visible === false;
   const evidence = pickEvidence(decision, finding.decisionQuote);
   // When the model cited nothing, the decision's own recorded quote is still word for word.
   const decisionText = finding.decisionQuote || (evidence && evidence.quote);
   return (
-    <Inline space="space.200" alignBlock="start">
-      <Box xcss={halfStyle}>
+    <Row space="space.200" {...(narrow ? {} : { alignBlock: 'start' })}>
+      <Box xcss={cell}>
         <Quote
           label="The decision says"
           text={hidden ? null : decisionText}
@@ -83,7 +90,7 @@ export function EvidencePair({ decision, finding, conflict = false }) {
           footer={evidence && !hidden ? <SourceLink evidence={evidence} /> : null}
         />
       </Box>
-      <Box xcss={halfStyle}>
+      <Box xcss={cell}>
         <Quote
           label="This issue says"
           text={finding.itemQuote}
@@ -95,7 +102,7 @@ export function EvidencePair({ decision, finding, conflict = false }) {
           }
         />
       </Box>
-    </Inline>
+    </Row>
   );
 }
 

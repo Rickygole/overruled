@@ -20,7 +20,20 @@ modules:
       resolver:
         function: resolver
       title: Overruled
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: https://overruled-henna.vercel.app/favicon.svg
+  # Jira hides an issue panel until someone adds it. This one is on every issue from the start.
+  jira:issueContext:
+    - key: overruled-context
+      resource: ui
+      render: native
+      resolver:
+        function: resolver
+      title: Overruled
+      label: Recorded decisions
+      description: Whether this issue goes against a decision your team recorded.
+      icon: https://overruled-henna.vercel.app/favicon.svg
+      dynamicProperties:
+        function: issue-status
   jira:globalPage:
     - key: overruled-home
       resource: ui-home
@@ -124,6 +137,8 @@ modules:
       handler: index.resolver
     - key: on-issue-event
       handler: index.onIssueEvent
+    - key: issue-status
+      handler: index.issueStatus
     - key: consume
       handler: index.consume
       timeoutSeconds: 300

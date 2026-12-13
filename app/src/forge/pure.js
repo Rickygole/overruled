@@ -215,6 +215,17 @@ export function openConflicts(result, feedback = []) {
   return (result?.findings ?? []).filter((f) => f.state === 'conflict' && !dismissed.has(f.decisionId));
 }
 
+/** Label for the issue side bar. A failed check says so; it never looks like a clean result. */
+export function statusLabel(result, { checking = false, open = 0 } = {}) {
+  if (checking) return { label: 'Checking', type: 'default' };
+  if (!result) return { label: 'Not checked', type: 'default' };
+  if (result.error || result.state === 'error') return { label: 'Check failed', type: 'moved' };
+  if (open > 0) return { label: 'Conflict', type: 'removed' };
+  if (result.state === 'conflict') return { label: 'Dismissed', type: 'default' };
+  if (result.state === 'related') return { label: 'Related, not proven', type: 'inprogress' };
+  return { label: 'Nothing found', type: 'default' };
+}
+
 // ---------- more comment and page text ----------
 
 export function dismissedCommentAdf(decisionId) {
