@@ -16,8 +16,8 @@ and the LLM is an injected port. Three consequences follow:
 Other rules:
 1. **Cite or stay quiet.** Every quote shown must be a verbatim substring of its source after
    normalization. If a quote fails that check, its finding cannot be a Conflict.
-2. **Jira-only core.** Decision sources are Jira issues and Jira comments. Confluence capture is
-   stretch S2, because an install that spans products is a risk on judge sites.
+2. **Jira required, Confluence optional.** Decisions come from Jira issues, Jira comments and, when the
+   app is also installed there, Confluence pages (`confluence-page` sources).
 3. **No silent fallbacks.** If the model is rate-limited, out of quota or returns bad JSON, the state is
    `error` and the panel says so. There are no canned answers and no hidden switch to another model.
 4. **Staleness is computed at read time** (`reviewOn < today`). There is no scheduled sweep.
@@ -212,9 +212,8 @@ permissions:
   external: { fetch: { backend: [{ address: api.groq.com }] } }
 ```
 Deploy this scope set on day 1 and never change it. A scope change forces every judge install to
-upgrade. Run `forge lint` after every manifest edit. **Stretch S2 (Confluence)** adds
-`read:confluence-content.all` and the `avi:confluence:created:page` / `updated:page` triggers. Adding
-it later costs a reinstall, so decide by Dec 15 or drop it.
+upgrade. Run `forge lint` after every manifest edit. Confluence capture is started by
+a person from the page menu, so it adds read scopes but no page triggers.
 
 ## 6. Plan (ordered; WS1 and WS4-corpus start in parallel on day 1)
 1. **Dec 13, lead/WS2**: final manifest and scopes, `app/src/engine/package.json` type module, a stub `engine/index.js`, one deploy to confirm that Forge bundles ESM `.js` imports. Set the Groq key with `forge variables set --encrypt` for development and production. Do a share-link install on a second site.
@@ -233,4 +232,4 @@ it later costs a reinstall, so decide by Dec 15 or drop it.
 - **ESM bundling** in Forge with a nested `type: module`. This is checked in step 1. Fallback: convert the engine to `.mjs`.
 - **Confirming an override** marks the old decision superseded. Until a human confirms, the conflict stays shown (on purpose).
 - **Visibility.** Rovo actions and MCP check permissions with `asUser`. If `asUser` is unavailable there, restrict MCP results to decisions from watched projects that the caller can browse (`mypermissions`).
-- **Deliberately not built:** Confluence capture (S2), a separate Inbox, the stale sweep, a create-review-task action, project or space creation, and vector search.
+- **Deliberately not built:** a separate Inbox, the stale sweep, project or space creation, and vector search.

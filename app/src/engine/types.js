@@ -2,7 +2,7 @@
 
 /**
  * @typedef {Object} Evidence
- * @property {'jira-issue'|'jira-comment'|'override'} sourceType
+ * @property {'jira-issue'|'jira-comment'|'confluence-page'|'override'} sourceType
  * @property {string} sourceId
  * @property {string} url
  * @property {string} quote Verbatim text from the source.
