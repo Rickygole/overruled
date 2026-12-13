@@ -1,14 +1,13 @@
 import { addMonths, decisionId, DEFAULT_REVIEW_MONTHS, evidence, isDate } from './decisions.js';
 import { parseExtraction } from './parse.js';
 import { clipSource, extractPrompt, PROMPT_VERSION } from './prompts.js';
-import { clipsNegation, containsVerbatim, verifyQuote } from './quotes.js';
+import { clipsNegation, containsVerbatim, sentenceAround, verifyQuote } from './quotes.js';
 import { normalizeTag } from './tags.js';
 import { normalizeText } from './text.js';
 
 const EXTRACT_MAX_TOKENS = 1500;
 const MAX_DECISIONS = 5;
 const MAX_ENTITIES = 8;
-const MAX_STATEMENT_CHARS = 300;
 const MAX_SCOPE_CHARS = 120;
 
 function quoteProblem(name, quote, source) {
@@ -52,7 +51,11 @@ export async function extractDecisions(source, llm, cfg) {
       rejected.push({ reason: `Dropped a suggested decision because ${problem}.` });
       continue;
     }
-    const id = decisionId(source.sourceType, source.sourceId, d.quotes.statement);
+    // Stored quotes are whole sentences in the source's own words, so a paraphrase or a fragment
+    // can never change what was decided.
+    const statement = sentenceAround(d.quotes.statement, text);
+    const rationale = d.quotes.rationale ? sentenceAround(d.quotes.rationale, text) : '';
+    const id = decisionId(source.sourceType, source.sourceId, statement);
     if (accepted.some((a) => a.id === id)) {
       rejected.push({ reason: 'Dropped a repeated decision.' });
       continue;
@@ -63,13 +66,12 @@ export async function extractDecisions(source, llm, cfg) {
     }
 
     const approver = findApprover(d, text);
-    const quotes = [d.quotes.statement, d.quotes.rationale, approver.quote].filter(Boolean);
+    const quotes = [statement, rationale, approver.quote].filter(Boolean);
     const decidedOn = isDate(d.decidedOn) && d.decidedOn <= today ? d.decidedOn : today;
     accepted.push({
       id,
-      statement: d.statement.slice(0, MAX_STATEMENT_CHARS),
-      // The source's own words, so a reason is never invented.
-      rationale: d.quotes.rationale ?? '',
+      statement,
+      rationale,
       approver: approver.approver,
       decidedOn,
       reviewOn: addMonths(decidedOn, reviewMonths),

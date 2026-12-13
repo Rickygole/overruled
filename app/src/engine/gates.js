@@ -1,13 +1,9 @@
 import { effectiveStatus } from './decisions.js';
 import { clipItem } from './prompts.js';
-import { clipsNegation, findVerbatim, verifyQuote } from './quotes.js';
+import { clipsNegation, sentenceAround, verifyQuote } from './quotes.js';
 import { isStrongTag } from './tags.js';
-import { normalizeLines, normalizeText } from './text.js';
 
 export const DEFAULT_THRESHOLD = 0.75;
-
-// A full stop before a capital, quote or line break, unless it closes a common abbreviation.
-const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|etc|vs|approx|incl))[.!?](?=$|\n| [\p{Lu}"])|\n/gu;
 
 /** The model's quote, if it is really in the ticket and does not cut off a negation. */
 function checkItemQuote(quote, item) {
@@ -25,19 +21,9 @@ function checkItemQuote(quote, item) {
  */
 function checkDecisionQuote(quote, decision) {
   for (const { quote: source } of decision.evidence ?? []) {
-    if (quote && verifyQuote(quote, source).ok) return widenToSentences(quote, source);
+    if (quote && verifyQuote(quote, source).ok) return sentenceAround(quote, source);
   }
   return null;
-}
-
-function widenToSentences(quote, source) {
-  const lined = normalizeLines(source);
-  const needle = normalizeText(quote);
-  const start = findVerbatim(needle, source);
-  const ends = [...lined.matchAll(SENTENCE_END)].map((m) => m.index + 1);
-  const from = ends.filter((i) => i <= start).pop() ?? 0;
-  const to = ends.find((i) => i >= start + needle.length) ?? lined.length;
-  return lined.slice(from, to).replace(/\n/g, ' ').trim();
 }
 
 export function storedQuote(decision) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clipsNegation, containsVerbatim, verifyQuote } from '../quotes.js';
+import { clipsNegation, containsVerbatim, sentenceAround, verifyQuote } from '../quotes.js';
 
 const SOURCE = 'Each service owns its data store. No service may read another service\u2019s database directly.';
 
@@ -75,6 +75,18 @@ test('clipsNegation catches a negation cut off the quote', () => {
     assert.equal(clipsNegation(q, source), true, source);
   }
   assert.equal(clipsNegation('Reading the Orders database directly', 'Reading the Orders database directly is not allowed.'), true);
+});
+
+test('not only and why not are not negations', () => {
+  assert.equal(clipsNegation('read the Orders database directly', 'Billing will not only read the Orders database directly'), false);
+  assert.equal(clipsNegation('read the Orders database directly', 'Why not read the Orders database directly'), false);
+});
+
+test('sentenceAround returns whole sentences across lines', () => {
+  const source = 'First point.\nWe will not run\u00A0Kafka here. Then this.';
+  assert.equal(sentenceAround('not run Kafka here', source), 'We will not run Kafka here.');
+  assert.equal(sentenceAround('First point. We will', source), 'First point. We will not run Kafka here.');
+  assert.equal(sentenceAround('absent words entirely here', source), null);
 });
 
 test('clipsNegation leaves honest quotes alone', () => {

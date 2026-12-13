@@ -51,15 +51,31 @@ export function verifyQuote(quote, source) {
   return { ok: true };
 }
 
+// A full stop before a capital, quote or line break, unless it closes a common abbreviation.
+const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|etc|vs|approx|incl))[.!?](?=$|\n| [\p{Lu}"])|\n/gu;
+
+/** The whole sentence or sentences holding a verbatim quote, normalized. Null if it is not there. */
+export function sentenceAround(quote, source) {
+  const needle = normalizeText(quote);
+  const start = findVerbatim(needle, source);
+  if (start === -1) return null;
+  const lined = normalizeLines(source);
+  const ends = [...lined.matchAll(SENTENCE_END)].map((m) => m.index + 1);
+  const from = ends.filter((i) => i <= start).pop() ?? 0;
+  const to = ends.find((i) => i >= start + needle.length) ?? lined.length;
+  return lined.slice(from, to).replace(/\n/g, ' ').trim();
+}
+
 const CLAUSE_BREAK = /[.!?;:,()\n]| - |\b(?:but|so|because)\b/i;
 const NEGATOR = /^(?:not|no|never|nor|cannot|\w+n't)$/;
 const ADJACENT_NEGATOR = /(?:^| )(?:without|avoid|avoids|avoiding|stop|stops|stopping|instead of|rather than)$/;
 const TRAILING_NEGATION =
   /^ ?(?:(?:is|are|was|will be|should be|must be) )?(?:not|never|forbidden|banned|prohibited)\b|^ ?(?:is|are|was|wo|should|must)n't\b/i;
+const NOT_A_NEGATION = /\b(?:not (?:only|just)|why not)\b/g;
 const NEGATION_WINDOW = 6;
 
 function negatedAt(lined, start, length) {
-  const clause = lined.slice(0, start).split(CLAUSE_BREAK).pop().trim().toLowerCase();
+  const clause = lined.slice(0, start).split(CLAUSE_BREAK).pop().trim().toLowerCase().replace(NOT_A_NEGATION, ' ');
   const words = clause.split(/[^\p{L}\p{N}'-]+/u).filter(Boolean).slice(-NEGATION_WINDOW);
   if (words.some((w) => NEGATOR.test(w))) return true;
   if (ADJACENT_NEGATOR.test(words.join(' '))) return true;

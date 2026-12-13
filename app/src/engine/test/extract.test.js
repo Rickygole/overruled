@@ -32,6 +32,7 @@ test('a verified decision comes back proposed, with every quote verbatim', async
   assert.deepEqual(rejected, []);
   assert.match(d.id, /^DEC-[0-9A-Z]{6}$/);
   assert.notEqual(d.id, 'DEC-EVIL');
+  assert.equal(d.statement, 'We will not run Kafka for internal messaging.', 'the source sentence, not the paraphrase');
   assert.equal(d.status, 'proposed');
   assert.equal(d.confirmedBy, null);
   assert.equal(d.approver, 'Priya Raman');
@@ -56,6 +57,14 @@ test('doctored, clipped or short quotes drop the decision', async () => {
     assert.deepEqual(out.accepted, [], JSON.stringify(quotes));
     assert.equal(out.rejected.length, 1);
   }
+});
+
+test('a fragment is stored as its whole sentence, and a paraphrase is never stored', async () => {
+  const text = 'The team threw out the idea that we should run Kafka here.';
+  const llm = fakeLlm({ decisions: [{ statement: 'We should run Kafka.', quotes: { statement: 'we should run Kafka here' } }] });
+  const { accepted: [d] } = await extractDecisions({ ...source, text }, llm, cfg);
+  assert.equal(d.statement, text);
+  assert.equal(d.evidence[0].quote, text);
 });
 
 test('an approver must be named by a real quote', async () => {

@@ -7,8 +7,8 @@ import { retrieveCandidates } from './retrieve.js';
 import { isStrongTag } from './tags.js';
 import { normalizeText, sha256Hex } from './text.js';
 
-const CLASSIFY_MAX_TOKENS = 1500;
-const SECOND_MAX_TOKENS = 600;
+const CLASSIFY_MAX_TOKENS = 2000;
+const SECOND_MAX_TOKENS = 800;
 const ORDER = { conflict: 0, related: 1, none: 2 };
 
 export function contentHash(item) {
