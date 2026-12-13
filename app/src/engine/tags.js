@@ -66,6 +66,9 @@ export function isStrongTag(tag) {
   return t.length >= 2 && !GENERIC.has(t) && !/^[\d-]+$/.test(t);
 }
 
+// Everyday words that are also service names. "In order to" must not match order-service.
+const EVERYDAY = new Set(['order', 'search', 'report', 'account', 'address', 'match', 'notice', 'return', 'review', 'share']);
+
 function numberVariants(phrase) {
   if (/(?:ss|us|is)$/.test(phrase)) return [phrase];
   if (phrase.endsWith('s')) return phrase.length > 3 ? [phrase, phrase.slice(0, -1)] : [phrase];
@@ -87,7 +90,7 @@ function formsOf(tag) {
   if (service) {
     forms.add(`${service[1]} svc`);
     // "billing-service" is usually just called "Billing".
-    if (service[1].length >= 4 && !GENERIC.has(service[1])) forms.add(service[1]);
+    if (service[1].length >= 4 && !GENERIC.has(service[1]) && !EVERYDAY.has(service[1])) forms.add(service[1]);
   }
   for (const [alias, target] of Object.entries(ALIASES)) if (target === tag) forms.add(alias);
   for (const form of [...forms]) if (form.includes(' ')) forms.add(form.replace(/ /g, ''));
