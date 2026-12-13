@@ -44,7 +44,7 @@ On the 44 locked cases, run once on 13 December 2026 with `openai/gpt-oss-120b`:
 
 | System | Conflicts caught (of 18) | False flags (of 26) |
 |---|---|---|
-| Matching names only, no model | 12 | 15 |
+| Matching names only, no model | 12 | 14 |
 | The model with no checks | 18 | 0 |
 | Overruled without the last check | 13 | 0 |
 | **Overruled** | **18** | **0** |

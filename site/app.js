@@ -82,7 +82,9 @@
       add(tr, 'th', NAMES[r[0]] || r[0], { scope: 'row' });
       share(tr, m.tp, m.tp + m.fp);
       share(tr, m.tp, m.tp + m.fn);
-      share(tr, m.fp, m.fp + m.tn);
+      // Out of the tickets with no conflict. A wrong decision on a real conflict is not one of these.
+      var clean = m.n - m.tp - m.fn;
+      share(tr, Math.round(m.falseFlagRate * clean), clean);
       add(tr, 'td', m.errors == null ? '0' : String(m.errors));
     });
   }
