@@ -80,6 +80,7 @@ export const explainDecision = action('explain-decision', async (payload) => {
 
 export const checkConflict = action('check-conflict', async (payload) => {
   const issueKey = payload.issueKey ? p.issueKeyOf(String(payload.issueKey).toUpperCase()) : null;
+  if (!issueKey && !String(payload.text ?? '').trim()) throw new p.InputError('Pass the proposed work as text, or an issueKey.');
   const text = p.textOf(payload.text, 'text', { max: 4000, required: !issueKey });
 
   // With an issue key the issue is what gets checked, read with the caller's permissions.
@@ -123,6 +124,7 @@ export const checkConflict = action('check-conflict', async (payload) => {
       .filter((f) => !hidden.has(f.decisionId))
       .map((f) => ({
         decisionId: f.decisionId,
+        state: f.state,
         approver: byId.get(f.decisionId).approver,
         decisionQuote: f.decisionQuote,
         itemQuote: f.itemQuote,
