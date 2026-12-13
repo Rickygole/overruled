@@ -52,7 +52,7 @@ export function verifyQuote(quote, source) {
 }
 
 // A full stop before a capital, quote or line break, unless it closes a common abbreviation.
-const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|etc|vs|approx|incl))[.!?](?=$|\n| [\p{Lu}"])|\n/gu;
+const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|etc|vs|approx|incl|\p{Lu}))[.!?](?=$|\n| [\p{Lu}"])|\n/gu;
 
 /** The whole sentence or sentences holding a verbatim quote, normalized. Null if it is not there. */
 export function sentenceAround(quote, source) {
@@ -69,22 +69,52 @@ export function sentenceAround(quote, source) {
 const CLAUSE_BREAK = /[.!?;:,()\n]| - |\b(?:but|so|because)\b/i;
 const NEGATOR = /^(?:not|no|never|nor|cannot|\w+n't)$/;
 const ADJACENT_NEGATOR = /(?:^| )(?:without|avoid|avoids|avoiding|stop|stops|stopping|instead of|rather than)$/;
+const REFUSAL = /\b(?:refuse|refuses|refused|decline|declines|declined) to\b/;
 const TRAILING_NEGATION =
-  /^ ?(?:(?:is|are|was|will be|should be|must be) )?(?:not|never|forbidden|banned|prohibited)\b|^ ?(?:is|are|was|wo|should|must)n't\b/i;
+  /^ ?(?:(?:is|are|was|were|will be|should be|must be|has been|have been) )?(?:not|never|no longer|forbidden|banned|prohibited|rejected|cancell?ed|ruled out|out of scope)\b|^ ?(?:is|are|was|wo|should|must)n't\b/i;
+// "We will not, as agreed, let ..." is one clause. A short aside must not hide the "not".
+const ASIDE = /, [^,.;:\n]{1,40},(?= )/g;
 const NOT_A_NEGATION = /\b(?:not (?:only|just)|why not)\b/g;
-const NEGATION_WINDOW = 6;
+const NEGATION_WINDOW = 12;
+
+// A heading or lead-in that rules out everything listed under it.
+const RULED_OUT =
+  /^(?:(?:explicitly |currently )?(?:out of scope|not in scope)|non-?goals?|anti-?goals?|(?:rejected|discarded|declined|excluded|forbidden|prohibited|cancell?ed)\b|exclusions?|(?:alternatives?|options?|approaches) (?:we )?(?:considered|rejected|discarded|ruled out)|(?:we |you )?(?:do not|don't|will not|won't|must not|should not|never|cannot|can't)\b|not (?:doing|allowed|planned|included)|what (?:we are not|we're not|we will not|we won't|not to)\b|avoid\b)/i;
+// A heading that starts a new section, so an earlier "Out of scope" no longer applies.
+const NEW_SECTION =
+  /^(?:in scope|scope|goals?|plan|proposal|proposed|description|background|context|what|why|how|requirements?|acceptance criteria|tasks?|steps|decision|approach|solution|notes?|summary|changes|implementation|to ?do|work)\b/i;
+const MAX_HEADING_WORDS = 10;
+
+const unbulleted = (line) => line.replace(/^[\s\-*#>\d.)\]]+/, '').trim();
+const isHeading = (line) => line.endsWith(':') || (!/[.!?]$/.test(line) && wordCount(line) <= MAX_HEADING_WORDS);
+
+/** True when the text sits under a heading such as "Out of scope", or after "Do not:" on its line. */
+function underRuledOutHeading(lined, start) {
+  const above = lined.slice(0, start).split('\n');
+  const sameLine = unbulleted(above.pop());
+  if (sameLine.includes(':') && RULED_OUT.test(sameLine)) return true;
+  for (const raw of above.reverse()) {
+    const line = unbulleted(raw);
+    if (!line || !isHeading(line)) continue;
+    if (RULED_OUT.test(line)) return true;
+    if (line.endsWith(':') || NEW_SECTION.test(line)) return false;
+  }
+  return false;
+}
 
 function negatedAt(lined, start, length) {
-  const clause = lined.slice(0, start).split(CLAUSE_BREAK).pop().trim().toLowerCase().replace(NOT_A_NEGATION, ' ');
+  if (underRuledOutHeading(lined, start)) return true;
+  const clause = lined.slice(0, start).replace(ASIDE, '').split(CLAUSE_BREAK).pop().trim().toLowerCase().replace(NOT_A_NEGATION, ' ');
   const words = clause.split(/[^\p{L}\p{N}'-]+/u).filter(Boolean).slice(-NEGATION_WINDOW);
   if (words.some((w) => NEGATOR.test(w))) return true;
-  if (ADJACENT_NEGATOR.test(words.join(' '))) return true;
+  if (ADJACENT_NEGATOR.test(words.join(' ')) || REFUSAL.test(clause)) return true;
   return TRAILING_NEGATION.test(lined.slice(start + length));
 }
 
 /**
- * True when the quote is verbatim but every place it appears drops a negation right next to it,
- * e.g. quoting "read the Orders database" out of "we will not read the Orders database".
+ * True when the quote is verbatim but every place it appears is negated by the text around it,
+ * e.g. quoting "read the Orders database" out of "we will not read the Orders database", or out of
+ * a list headed "Out of scope".
  */
 export function clipsNegation(quote, source) {
   const q = normalizeText(quote);

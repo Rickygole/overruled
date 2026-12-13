@@ -69,7 +69,7 @@ test('negation: quoting around a "not" cannot raise a conflict', () => {
   const item = { key: 'A', summary: 'Keep boundaries', description: 'Billing must not read directly from the Orders database.' };
   const f = run({ itemQuote: 'read directly from the Orders database' }, { item });
   stopped(f, 'quotes', 'related');
-  assert.match(f.reason, /"not"/);
+  assert.match(f.reason, /rules out/);
   assert.equal(f.itemQuote, null);
 });
 
@@ -108,8 +108,8 @@ test('label, confidence, sharedTag and second pass each stop on their own', () =
 test('without a shared name, only an explicit no from the second pass shows one subject', () => {
   const c = cand({}, []);
   stopped(run({}, { c, second: { bothCanBeTrue: 'no', reason: '' } }), null, 'conflict');
-  stopped(run({}, { c, second: { bothCanBeTrue: 'unsure', reason: '' } }), 'sharedTag', 'none');
-  stopped(run({}, { c, second: { bothCanBeTrue: 'yes', reason: '' } }), 'sharedTag', 'none');
+  stopped(run({}, { c, second: { bothCanBeTrue: 'unsure', reason: '' } }), 'sharedTag', 'related');
+  stopped(run({}, { c, second: { bothCanBeTrue: 'yes', reason: '' } }), 'secondPass', 'none');
   stopped(run({ confidence: 0.5 }, { c, second: { bothCanBeTrue: 'no', reason: '' } }), 'confidence', 'related');
 });
 
@@ -121,4 +121,46 @@ test('the first failing gate wins', () => {
 test('without a verdict the finding cannot be a conflict', () => {
   stopped(applyGates(catchItem, cand({}, []), null, null, cfg), 'sharedTag', 'none');
   assert.equal(applyGates(catchItem, cand(), null, null, cfg).state, 'none');
+});
+
+const Q = 'Billing service reads directly from the Orders database';
+const withText = (description) => run({ itemQuote: Q }, { item: { key: 'A', summary: 'Reporting work', description } });
+
+test('a ticket that rules something out is not read as planning it', () => {
+  for (const text of [
+    `Out of scope\n${Q}`,
+    `Out of scope\nMobile app\n${Q}`,
+    `Rejected options:\n- ${Q}`,
+    `Do not:\n${Q}`,
+    `We will not do any of these:\n${Q}`,
+    `Non-goals\n${Q}`,
+    `Out of scope: ${Q}`,
+    `We will not, as agreed, let the ${Q}`,
+    `We will not under any circumstances or for any reason let the ${Q}`,
+    `We refuse to ship a design where the ${Q}`,
+    `${Q} is out of scope`,
+    `${Q} was rejected`,
+    `${Q} is no longer planned`,
+  ]) assert.equal(withText(text).state, 'related', text);
+});
+
+test('a ruled-out section ends at the next heading, and plain plans still count', () => {
+  for (const text of [
+    Q,
+    `Out of scope\nMobile app\nIn scope\n${Q}`,
+    `Do not:\nchange the API\nPlan:\n${Q}`,
+    `We will not change the API. ${Q}.`,
+    `Why\nReports are slow.\nWhat\n${Q}`,
+  ]) assert.equal(withText(text).state, 'conflict', text);
+});
+
+test('an approval line is not proof of what was decided', () => {
+  const c = cand({ evidence: [evidence('jira-issue', '1', 'u', 'No service reads the Orders database. Approved by Priya Raman on 14 April.')] });
+  assert.equal(run({ decisionQuote: 'Approved by Priya Raman on' }, { c }).state !== 'conflict', true);
+});
+
+test('a decision sentence keeps its "never" across an abbreviation such as U.S.', () => {
+  const full = 'We never replicate the Orders database to U.S. East regions for EU customers.';
+  const c = cand({ evidence: [evidence('jira-issue', '1', 'u', full)] });
+  assert.equal(run({ decisionQuote: 'East regions for EU customers' }, { c }).decisionQuote, full);
 });
