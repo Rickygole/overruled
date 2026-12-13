@@ -34,39 +34,37 @@
 </header>
 
 <main id="main">
-<section class="court" data-court data-mode="title">
+<section class="court" data-court data-mode="title" tabindex="-1">
   <div class="intro">
     <h1><span class="flat-name">Overruled</span> Your team already decided this. Somebody just opened a ticket that breaks it.</h1>
-    <p class="go"><button type="button" class="push red" data-play disabled>Play the judge</button> <a class="push" href="/install">Install for Jira</a></p>
+    <p class="go"><button type="button" class="push red" data-play disabled>Play the game</button> <a class="push" href="/install">Install for Jira</a></p>
   </div>
 
   <div class="hud">
     <button type="button" data-quit>Quit</button>
-    <div class="pips" data-pips aria-hidden="true"></div>
-    <p>Score <b data-score>0</b></p>
+    <p data-round></p>
+    <p class="streak" data-streak></p>
+    <p class="score">Score <b data-score>0</b></p>
     <button type="button" data-sound aria-pressed="true">Sound on</button>
-    <div class="clock"><i data-time></i></div>
   </div>
   <p class="visually-hidden" data-read aria-live="polite"></p>
-  <div class="choice" data-choice>
-    <button type="button" class="push" data-pass><kbd>←</kbd> Let it through</button>
-    <p>Does the ticket break the rule?</p>
-    <button type="button" class="push red" data-overrule>Overrule it <kbd>→</kbd></button>
-  </div>
+  <p class="tell" data-tell role="status" hidden></p>
 
-  <div class="call" data-call role="status" hidden>
-    <h2 data-word></h2>
-    <p data-why></p>
-    <dl data-quotes><dt>The ticket says</dt><dd><mark data-q1></mark></dd><dt>The rule says</dt><dd><mark data-q2></mark></dd></dl>
-    <p class="others">In the recorded test, Overruled <b data-app></b>. Matching words <b data-words></b>.</p>
-    <button type="button" class="push red" data-next>Next ticket</button>
+  <div class="brief" data-brief data-card hidden>
+    <div>
+      <h2 data-brief-title></h2>
+      <p data-brief-body></p>
+      <p class="visually-hidden" data-brief-rules></p>
+    </div>
+    <button type="button" class="push red" data-go>Start</button>
   </div>
 
   <div class="final">
     <h2 data-total></h2>
     <p data-sum></p>
     <p class="go"><button type="button" class="push red" data-again>Play again</button> <button type="button" class="push" data-leave>See how the agent does it</button></p>
-    <p class="small">Tickets and rulings come from my recorded 44-ticket test. Across all of it, matching words caught 12 of 18 broken rules and wrongly flagged 14 of 26 tickets. Overruled got all 44 right, and so did the model without the checks. <a href="evidence.html#results">Open every ticket</a></p>
+    <div data-got-by hidden><h3>What got past you</h3><ul class="missed" data-missed></ul></div>
+    <p class="small">The tickets are shortened from my recorded 44-ticket test. The app got all 44 right, and so did the model without the checks. Matching words got 24. <a href="evidence.html#results">Open every ticket</a></p>
   </div>
 </section>
 
