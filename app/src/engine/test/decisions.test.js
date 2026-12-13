@@ -41,30 +41,30 @@ test('effectiveStatus derives stale and superseded', () => {
 
 test('confirm activates and supersedes, returning only changed records', () => {
   const old = decision();
-  const next = decision({ id: 'DEC-NEW', status: 'proposed', supersedes: old.id, confirmedBy: null });
-  const changed = confirm(next, [old, next, decision({ id: 'DEC-OTHER' })], 'u2', AT);
+  const next = decision({ id: 'DEC-NEW', status: 'proposed', supersedes: old.id, confirmedAt: null });
+  const changed = confirm(next, [old, next, decision({ id: 'DEC-OTHER' })], AT);
   assert.deepEqual(changed.map((d) => [d.id, d.status, d.supersededBy]), [
     ['DEC-NEW', 'active', null],
     ['DEC-ORDERS', 'superseded', 'DEC-NEW'],
   ]);
-  assert.deepEqual(changed[0].confirmedBy, { accountId: 'u2', at: AT });
+  assert.equal(changed[0].confirmedAt, AT);
   assert.equal(old.status, 'active', 'inputs are not mutated');
 });
 
 test('confirm refuses to create two replacements', () => {
   const old = decision({ status: 'superseded', supersededBy: 'DEC-FIRST' });
   const second = decision({ id: 'DEC-SECOND', status: 'proposed', supersedes: old.id });
-  assert.throws(() => confirm(second, [old, second], 'u2', AT), /already replaced by DEC-FIRST/);
-  assert.throws(() => confirm(decision({ status: 'rejected' }), [], 'u2', AT), /cannot be confirmed/);
-  assert.deepEqual(confirm(decision(), [], 'u2', AT), []);
+  assert.throws(() => confirm(second, [old, second], AT), /already replaced by DEC-FIRST/);
+  assert.throws(() => confirm(decision({ status: 'rejected' }), [], AT), /cannot be confirmed/);
+  assert.deepEqual(confirm(decision(), [], AT), []);
 });
 
 test('reject only applies to proposed decisions', () => {
-  const out = reject(decision({ status: 'proposed', confirmedBy: null }), 'u2', AT);
+  const out = reject(decision({ status: 'proposed', confirmedAt: null }), AT);
   assert.equal(out.status, 'rejected');
-  assert.equal(out.confirmedBy, null);
-  assert.deepEqual(out.rejectedBy, { accountId: 'u2', at: AT });
-  assert.throws(() => reject(decision(), 'u2', AT), /cannot be rejected/);
+  assert.equal(out.confirmedAt, null);
+  assert.equal(out.rejectedAt, AT);
+  assert.throws(() => reject(decision(), AT), /cannot be rejected/);
 });
 
 test('proposeOverride makes a proposed decision that changes nothing yet', () => {
@@ -76,7 +76,6 @@ test('proposeOverride makes a proposed decision that changes nothing yet', () =>
     statement: 'Billing may read the Orders database until March.',
     why: 'The API is not ready.',
     itemQuote: 'Billing service will read directly from the Orders database',
-    by: 'u3',
     at: AT,
   });
   assert.equal(out.status, 'proposed');
@@ -91,7 +90,7 @@ test('proposeOverride makes a proposed decision that changes nothing yet', () =>
 
 test('proposeOverride drops a ticket quote the ticket does not contain', () => {
   const args = {
-    old: decision(), item: catchItem, itemUrl: 'u', why: 'w', by: 'u3', at: AT,
+    old: decision(), item: catchItem, itemUrl: 'u', why: 'w', at: AT,
     itemQuote: 'Billing was allowed to read everything',
   };
   assert.equal(proposeOverride({ ...args, statement: 'Billing may read it for now.' }).evidence.length, 1);

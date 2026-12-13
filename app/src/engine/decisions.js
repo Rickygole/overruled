@@ -42,27 +42,27 @@ export function effectiveStatus(d, today) {
 }
 
 /** Activates a proposed decision. Returns only the records that changed. */
-export function confirm(d, all, by, at) {
+export function confirm(d, all, at) {
   if (d.status === 'active') return [];
   if (d.status !== 'proposed') throw new Error(`${d.id} is ${d.status} and cannot be confirmed`);
   const old = d.supersedes && d.supersedes !== d.id ? (all ?? []).find((x) => x.id === d.supersedes) : null;
   if (old?.supersededBy && old.supersededBy !== d.id) {
     throw new Error(`${old.id} was already replaced by ${old.supersededBy}`);
   }
-  const changed = [{ ...d, status: 'active', confirmedBy: { accountId: by, at } }];
+  const changed = [{ ...d, status: 'active', confirmedAt: at }];
   if (old && old.status !== 'rejected') changed.push({ ...old, status: 'superseded', supersededBy: d.id });
   return changed;
 }
 
-export function reject(d, by, at) {
+export function reject(d, at) {
   if (d.status === 'rejected') return d;
   if (d.status !== 'proposed') throw new Error(`${d.id} is ${d.status} and cannot be rejected`);
-  return { ...d, status: 'rejected', rejectedBy: { accountId: by, at } };
+  return { ...d, status: 'rejected', rejectedAt: at };
 }
 
 /** A person's intentional override: a proposed decision that replaces `old` once confirmed. */
 export function proposeOverride({
-  old, item, itemUrl, statement, why, itemQuote, by, at, reviewMonths = DEFAULT_REVIEW_MONTHS,
+  old, item, itemUrl, statement, why, itemQuote, at, reviewMonths = DEFAULT_REVIEW_MONTHS,
 }) {
   const text = String(statement ?? '').trim();
   if (!text) throw new Error('An override needs a statement');
@@ -87,8 +87,7 @@ export function proposeOverride({
     scope: old.scope ?? '',
     evidence: records,
     extractedBy: { by: 'override' },
-    confirmedBy: null,
+    confirmedAt: null,
     createdAt: at,
-    proposedBy: { accountId: by, at },
   };
 }

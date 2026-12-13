@@ -124,7 +124,7 @@ resolver.define('createReviewTask', async (req) => {
 
 resolver.define('recordOverride', async (req) => {
   const issueKey = issueKeyFrom(req);
-  const by = accountOf(req);
+  accountOf(req);
   const statement = p.textOf(req.payload?.statement, 'statement', { max: 500 });
   const why = p.textOf(req.payload?.why, 'why', { max: 1000 });
   const { decision, finding } = await requireConflict(issueKey, req.payload);
@@ -140,18 +140,17 @@ resolver.define('recordOverride', async (req) => {
     statement,
     why,
     itemQuote: finding.itemQuote,
-    by,
     at: new Date().toISOString(),
     reviewMonths,
   });
   const added = await store.addDecisions([override]);
-  if (added.length) await store.addFeedback(issueKey, decision.id, { action: 'override', by, at: override.createdAt, note: why });
+  if (added.length) await store.addFeedback(issueKey, decision.id, { action: 'override', at: override.createdAt, note: why });
   return { decisionId: override.id };
 });
 
 resolver.define('dismiss', async (req) => {
   const issueKey = issueKeyFrom(req);
-  const by = accountOf(req);
+  accountOf(req);
   const note = p.textOf(req.payload?.note, 'note', { max: 500, required: false });
   if (!(await jira.hasPermission('EDIT_ISSUES', issueKey))) {
     throw new p.InputError('You need permission to edit this issue to dismiss a conflict.');
@@ -161,7 +160,6 @@ resolver.define('dismiss', async (req) => {
   if (open.some((f) => f.decisionId === decision.id)) {
     await store.addFeedback(issueKey, decision.id, {
       action: 'dismissed',
-      by,
       at: new Date().toISOString(),
       note,
       contentHash: result.contentHash,
@@ -287,7 +285,7 @@ resolver.define('getDecisions', async () => {
 });
 
 resolver.define('setStatus', async (req) => {
-  const by = accountOf(req);
+  accountOf(req);
   await requireAdmin();
   const id = p.decisionIdOf(req.payload?.id);
   const action = req.payload?.action;
@@ -299,7 +297,7 @@ resolver.define('setStatus', async (req) => {
   if (!(await visibilityChecker()(decision))) throw new p.InputError('You cannot read the source of that decision.');
 
   const at = new Date().toISOString();
-  const changed = action === 'confirm' ? confirm(decision, decisions, by, at) : [reject(decision, by, at)];
+  const changed = action === 'confirm' ? confirm(decision, decisions, at) : [reject(decision, at)];
   if (changed.length) {
     await store.putDecisions(changed);
     await store.bumpDecisionsVersion();

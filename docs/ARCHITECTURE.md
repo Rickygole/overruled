@@ -57,7 +57,7 @@ WS2 deletes `src/smoke/`, `src/smoke-entry.js`, `src/jira-*.js` and `src/resolve
   evidence: [{ sourceType: 'jira-issue'|'jira-comment'|'override', sourceId: string,
                url: string, quote: string, quoteHash: string }],
   extractedBy: { by: 'llm'|'demo-bundle'|'override', model?: string, promptVersion?: string },
-  confirmedBy: { accountId: string, at: string } | null, createdAt: string }
+  confirmedAt: string | null, createdAt: string }
 
 /** WorkItem: the input to a check. */
 { key: string|null, summary: string, description: string /* plain text */ }
@@ -86,7 +86,7 @@ Superseded and stale candidates are never sent to the model.
 
 Settings (`settings`): `{ watchedProjects: string[], threshold: 0.75, reviewMonths: 12,
 commentOnConflict: true, dailyCallBudget: 300 }`.
-Feedback (`fb:<issueKey>:<decisionId>:<epochMs>`): `{ action: 'dismissed'|'override', by, at, note }`.
+Feedback (`fb:<issueKey>:<decisionId>:<epochMs>`): `{ action: 'dismissed'|'override', at, note }`.
 
 ## 4. Module contracts
 
@@ -109,10 +109,10 @@ hasDecisionLanguage(text: string): boolean   // we will / will not / agreed / de
 // decisions.js
 decisionId(sourceType: string, sourceId: string, statementQuote: string): string
 effectiveStatus(d: Decision, today: string): 'proposed'|'active'|'stale'|'superseded'|'rejected'
-confirm(d: Decision, all: Decision[], by: string, at: string): Decision[]  // returns changed records; sets supersededBy on d.supersedes
-reject(d: Decision, by: string, at: string): Decision
+confirm(d: Decision, all: Decision[], at: string): Decision[]  // returns changed records; sets supersededBy on d.supersedes
+reject(d: Decision, at: string): Decision
 proposeOverride({ old: Decision, item: WorkItem, itemUrl: string, statement: string, why: string,
-                  itemQuote: string, by: string, at: string }): Decision  // status 'proposed', supersedes old.id
+                  itemQuote: string, at: string }): Decision  // status 'proposed', supersedes old.id
 // retrieve.js
 retrieveCandidates(item: WorkItem, decisions: Decision[], { k = 5, today }):
   { decision: Decision, sharedTags: string[], tokenScore: number }[]
@@ -171,7 +171,7 @@ tokens (8k TPM limit).
 - `actions.js` (Rovo agent and MCP): `searchDecisions({query, status?})`, `explainDecision({decisionId})`,
   `checkConflict({text, issueKey?})` returns `{summary, state, abstained, reason, findings:[{decisionId, approver,
   decisionQuote, itemQuote, url, stoppedBy}]}`. With `issueKey`, it reads the issue as the user and returns the cached check if the hash matches.
-- `demo.js`: `loadDemo(projectKey)` is idempotent and **makes no LLM calls**. For each ADR in `demo-data/corpus.json` it searches JQL `labels = overruled-demo` before creating anything. It creates the ADR issues and background issues (labelled `overruled-demo`, using the first non-subtask issue type), reads each ADR back, and runs `verifyQuote` on every bundled quote (a failure aborts and is reported). It then stores the decisions (most `active` with `confirmedBy: demo-loader`, one `proposed`, and one superseded pair) and adds the project to `watchedProjects`. Without create permission it returns `{ok:false, needs:'pick a project where the app can create issues'}`. `removeDemo` deletes demo decisions. It deletes issues only if allowed; otherwise it returns a JQL link.
+- `demo.js`: `loadDemo(projectKey)` is idempotent and **makes no LLM calls**. For each ADR in `demo-data/corpus.json` it searches JQL `labels = overruled-demo` before creating anything. It creates the ADR issues and background issues (labelled `overruled-demo`, using the first non-subtask issue type), reads each ADR back, and runs `verifyQuote` on every bundled quote (a failure aborts and is reported). It then stores the decisions (most `active` with `confirmedAt` set, one `proposed`, and one superseded pair) and adds the project to `watchedProjects`. Without create permission it returns `{ok:false, needs:'pick a project where the app can create issues'}`. `removeDemo` deletes demo decisions. It deletes issues only if allowed; otherwise it returns a JQL link.
 
 ### WS3 UI Kit (`app/src/frontend/`, only `@forge/react` components, `DynamicTable` and not `Table`)
 - **Issue panel**: the quote always comes first and the score second. The states are:

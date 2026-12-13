@@ -34,7 +34,7 @@ test('a verified decision comes back proposed, with every quote verbatim', async
   assert.notEqual(d.id, 'DEC-EVIL');
   assert.equal(d.statement, 'We will not run Kafka for internal messaging.', 'the source sentence, not the paraphrase');
   assert.equal(d.status, 'proposed');
-  assert.equal(d.confirmedBy, null);
+  assert.equal(d.confirmedAt, null);
   assert.equal(d.approver, 'Priya Raman');
   assert.equal(d.reviewOn, '2026-10-14');
   assert.deepEqual(d.entities, ['kafka', 'rabbitmq']);

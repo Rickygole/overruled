@@ -24,9 +24,8 @@
  * @property {string} scope
  * @property {Evidence[]} evidence The first entry supports the statement.
  * @property {{by: 'llm'|'demo-bundle'|'override', model?: string, promptVersion?: string}} extractedBy
- * @property {{accountId: string, at: string}|null} confirmedBy
- * @property {{accountId: string, at: string}} [rejectedBy]
- * @property {{accountId: string, at: string}} [proposedBy] Set on overrides.
+ * @property {string|null} confirmedAt Who acted is not stored.
+ * @property {string} [rejectedAt]
  * @property {string} createdAt
  */
 

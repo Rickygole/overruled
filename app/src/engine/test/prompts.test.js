@@ -39,6 +39,6 @@ test('untrusted text stays inside JSON strings', () => {
 test('classify prompt carries every candidate and no private fields', () => {
   const { user } = classifyPrompt(catchItem, [decision(), decision({ id: 'DEC-2' })]);
   assert.deepEqual(JSON.parse(user).decisions.map((d) => d.decisionId), ['DEC-ORDERS', 'DEC-2']);
-  assert.doesNotMatch(user, /accountId|confirmedBy|APP-1/);
+  assert.doesNotMatch(user, /accountId|confirmedAt|APP-1/);
   assert.ok(PROMPT_VERSION);
 });

@@ -1,5 +1,6 @@
 // Forge key-value storage. KVS keys may not contain "/", so composite keys use ":".
 import { kvs, WhereConditions } from '@forge/kvs';
+import { sha256Hex } from '../engine/text.js';
 import { DEFAULT_SETTINGS, todayOf } from './pure.js';
 
 const TRANSACTION_LIMIT = 25;
@@ -128,9 +129,9 @@ export async function getQuota() {
 /** Requests one person may trigger by hand in a day, so nobody can use up the shared budget alone. */
 const PERSONAL_LIMIT = 60;
 
-/** Counts a hand-triggered request. Returns false when this person has used up today's share. */
+/** Counts a hand-triggered request under a one-day hash, so the account ID itself is never stored. Returns false when this person has used up today's share. */
 export async function takePersonalTurn(accountId) {
-  const key = `uq:${todayOf()}:${String(accountId || 'unknown').replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  const key = `uq:${sha256Hex(`${todayOf()}:${accountId || 'unknown'}`).slice(0, 32)}`;
   const used = (await kvs.get(key)) ?? 0;
   if (used >= PERSONAL_LIMIT) return false;
   await kvs.set(key, used + 1, { ttl: DAY_TTL });

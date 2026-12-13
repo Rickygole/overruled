@@ -25,7 +25,7 @@
     <p>To check an issue, the app sends its summary and description, plus the recorded decisions that look related, to Groq, an outside company that runs the language model. To record a decision, it sends the comment or page you picked. Nothing else is sent to anyone.</p>
     <p>Issues with a security level, restricted comments and restricted pages are not sent.</p>
     <h3>What the app keeps</h3>
-    <p>Decisions and their quotes, the last result for each issue, notes people write when they dismiss or override a conflict, and settings. Some of these hold the Atlassian account ID of the person who acted, and the names written in your decisions. They stay in Atlassian’s app storage for your site.</p>
+    <p>Decisions and their quotes, the last result for each issue, notes people write when they dismiss or override a conflict, and settings. Decisions can include names written in them, such as who approved one. Overruled doesn’t store Atlassian account IDs, so it doesn’t record who confirmed or dismissed something. Everything it keeps stays in Atlassian’s app storage for your site.</p>
     <h3>Who can see it</h3>
     <p>People see a decision’s content only if they can open the issue, comment or page it came from. The developer does not look at your data, and the app’s logs hold issue keys and error messages but no issue text.</p>
     <h3>Removing it</h3>

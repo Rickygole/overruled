@@ -20,7 +20,7 @@ export function decision(overrides = {}) {
     scope: 'All backend services',
     evidence: [evidence('jira-issue', 'ADR-1', 'https://example.invalid/browse/ADR-1', statement)],
     extractedBy: { by: 'demo-bundle' },
-    confirmedBy: { accountId: 'u1', at: '2026-04-14T00:00:00Z' },
+    confirmedAt: '2026-04-14T00:00:00Z',
     createdAt: '2026-04-14T00:00:00Z',
     ...overrides,
   };

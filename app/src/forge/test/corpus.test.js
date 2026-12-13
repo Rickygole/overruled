@@ -15,7 +15,7 @@ test('demo decisions link the superseded pair by id and are stable across runs',
   const old = decisions.find((d) => d.status === 'superseded');
   const replacement = decisions.find((d) => d.id === old.supersededBy);
   assert.equal(replacement.supersedes, old.id);
-  assert.equal(decisions.filter((d) => d.status === 'proposed' && !d.confirmedBy).length, 1);
+  assert.equal(decisions.filter((d) => d.status === 'proposed' && !d.confirmedAt).length, 1);
 });
 
 test('every demo quote survives the ADF round trip used for demo issues', () => {

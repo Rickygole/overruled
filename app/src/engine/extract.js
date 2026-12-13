@@ -82,7 +82,7 @@ export async function extractDecisions(source, llm, cfg) {
       scope: d.scope.slice(0, MAX_SCOPE_CHARS),
       evidence: [...new Set(quotes)].map((q) => evidence(source.sourceType, source.sourceId, source.url, q)),
       extractedBy: { by: 'llm', model: res.model, promptVersion: PROMPT_VERSION },
-      confirmedBy: null,
+      confirmedAt: null,
       createdAt,
     });
   }

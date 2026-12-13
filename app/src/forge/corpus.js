@@ -29,7 +29,7 @@ export function corpusDecisions(adrs, refOf, { reviewMonths, at }) {
         scope: source.scope,
         evidence,
         extractedBy: { by: 'demo-bundle' },
-        confirmedBy: reviewed ? { accountId: 'demo-loader', at } : null,
+        confirmedAt: reviewed ? at : null,
         createdAt: at,
       });
     }
