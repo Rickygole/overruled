@@ -51,9 +51,9 @@ test('an interrupted run resumes from the cache and writes raw counts', async ()
   assert.equal(first.done, 5);
   assert.equal(readdirSync(resultsDir).length, 0);
   const { summary, outPath } = await runEval(base);
-  assert.equal(network, summary.n);
-  const m = summary.variants.full;
-  assert.equal(m.tp + m.fp + m.fn + m.tn + m.errors, m.n);
+  assert.equal(network, summary.nCases);
+  const m = summary.ablations.full;
+  assert.equal(m.tp + m.fp + m.fn + m.tn + m.errors, m.n + m.wrongDecision);
   assert.equal(m.tp, 0);
   assert.equal(m.recall, 0);
   assert.equal(JSON.parse(readFileSync(outPath, 'utf8')).cases[0].raw.length, 1);

@@ -213,8 +213,8 @@ export async function runEval({
   }
 
   const scoring = { decisions, verifyQuote: engine.verifyQuote };
-  const variants = {};
-  for (const [name, rs] of Object.entries(results)) variants[name] = score(rs, cases, scoring);
+  const ablations = {};
+  for (const [name, rs] of Object.entries(results)) ablations[name] = score(rs, cases, scoring);
   const groups = {};
   for (const g of new Set(cases.map((c) => c.group))) {
     groups[g] = score(results.full, cases.filter((c) => c.group === g), scoring);
@@ -222,14 +222,14 @@ export async function runEval({
   const date = new Date(now()).toISOString().slice(0, 10);
   const summary = {
     status: 'complete', split, final, date, promptVersion, models: [...models], gitSha: gitSha(),
-    threshold: cfg.threshold, today: cfg.today, n: cases.length,
+    threshold: cfg.threshold, today: cfg.today, nCases: cases.length,
     labeller: 'One person wrote all cases and labels. Synthetic data.',
-    variants, groups,
+    ablations, groups,
   };
   const outPath = join(resultsDir, `${split}-${date}${split === 'test' ? `-${sha(promptVersion).slice(0, 6)}` : ''}.json`);
   writeJson(outPath, { ...summary, cases: perCase });
   if (split === 'test') for (const p of copyTo) writeJson(p, summary);
-  for (const [name, m] of Object.entries(variants)) {
+  for (const [name, m] of Object.entries(ablations)) {
     log(`${name}: tp=${m.tp} fp=${m.fp} fn=${m.fn} tn=${m.tn} errors=${m.errors} wrongDecision=${m.wrongDecision}`);
   }
   log(`wrote ${outPath}`);
