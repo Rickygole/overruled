@@ -627,6 +627,8 @@ function Footer({ result, checking, onCheck, busy }) {
  * once a person confirms it, so the copy says "awaits confirmation" rather than implying it is done.
  */
 function OverrideModal({ decisionId, onClose, onDone }) {
+  // The text boxes keep their own text. Passing `value` back makes a round trip per keystroke and
+  // loses letters when someone types quickly.
   const [statement, setStatement] = useState('');
   const [why, setWhy] = useState('');
   const [tried, setTried] = useState(false);
@@ -665,7 +667,7 @@ function OverrideModal({ decisionId, onClose, onDone }) {
             </Label>
             <TextArea
               id="override-statement"
-              value={statement}
+              defaultValue=""
               isInvalid={tried && !statement.trim()}
               minimumRows={2}
               onChange={(e) => setStatement(e.target.value)}
@@ -683,7 +685,7 @@ function OverrideModal({ decisionId, onClose, onDone }) {
             </Label>
             <TextArea
               id="override-why"
-              value={why}
+              defaultValue=""
               isInvalid={tried && !why.trim()}
               minimumRows={3}
               onChange={(e) => setWhy(e.target.value)}
@@ -740,7 +742,7 @@ function DismissModal({ decisionId, onClose, onDone }) {
           </Text>
           <Stack space="space.050">
             <Label labelFor="dismiss-note">Note (optional)</Label>
-            <TextArea id="dismiss-note" value={note} minimumRows={2} onChange={(e) => setNote(e.target.value)} />
+            <TextArea id="dismiss-note" defaultValue="" minimumRows={2} onChange={(e) => setNote(e.target.value)} />
             <HelperMessage>Tell the next reader why this is not a real conflict.</HelperMessage>
           </Stack>
           {error ? (

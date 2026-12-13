@@ -173,7 +173,7 @@ export function SettingsTab({ onDataChanged }) {
                 id="review-months"
                 type="number"
                 min={1}
-                value={String(settings.reviewMonths)}
+                defaultValue={String(settings.reviewMonths)}
                 isInvalid={!validMonths}
                 isDisabled={locked}
                 onChange={(e) => set({ reviewMonths: toInt(e.target.value) })}
@@ -206,7 +206,7 @@ export function SettingsTab({ onDataChanged }) {
                 id="budget"
                 type="number"
                 min={0}
-                value={String(settings.dailyCallBudget)}
+                defaultValue={String(settings.dailyCallBudget)}
                 isInvalid={!validBudget}
                 isDisabled={locked}
                 onChange={(e) => set({ dailyCallBudget: toInt(e.target.value) })}
