@@ -93,7 +93,10 @@ resolver.define('getPanel', async (req) => {
 
 resolver.define('recheck', async (req) => {
   const issueKey = issueKeyFrom(req);
-  await jira.readItem(issueKey, 'user');
+  const by = accountOf(req);
+  const issue = await jira.readItem(issueKey, 'user');
+  if (issue.securityLevel) throw new p.InputError(p.SECURED_ISSUE);
+  if (!(await store.takePersonalTurn(by))) throw new p.InputError(p.PERSONAL_LIMIT_REACHED);
   await store.setPending(issueKey);
   await enqueue({ type: 'check', issueKey });
   return { queued: true };
@@ -300,6 +303,16 @@ resolver.define('setStatus', async (req) => {
   if (changed.length) {
     await store.putDecisions(changed);
     await store.bumpDecisionsVersion();
+    // Issues flagged against a decision that no longer applies are checked again, so their comment
+    // and label do not outlive it.
+    const ended = new Set(changed.filter((d) => d.status !== 'active').map((d) => d.id));
+    const affected = (await store.listChecks())
+      .filter((c) => c.result?.findings?.some((f) => f.state === 'conflict' && ended.has(f.decisionId)))
+      .slice(0, 25);
+    for (const { issueKey } of affected) {
+      await store.setPending(issueKey);
+      await enqueue({ type: 'check', issueKey });
+    }
   }
   return { changed: changed.map((d) => d.id) };
 });
@@ -338,8 +351,8 @@ resolver.define('getDemoStatus', () => demoStatus());
 
 resolver.define('getEval', () => evalResults);
 
-resolver.define('runLiveSample', async (req) => {
-  accountOf(req);
+resolver.define('runLiveSample', async () => {
+  await requireAdmin();
   const previous = await store.getJob('live');
   const age = previous ? Date.now() - Date.parse(previous.at) : Infinity;
   // One sample per minute, and never two at once, to protect the model budget.
