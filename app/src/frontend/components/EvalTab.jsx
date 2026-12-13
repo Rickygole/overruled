@@ -21,6 +21,7 @@ import {
   xcss,
 } from '@forge/react';
 import { getEval, getLiveSample, normalizeEval, normalizeLiveSample, runLiveSample } from './api';
+import { useIsAdmin } from './useIsAdmin';
 import { formatDate, plural } from './copy';
 
 const measure = xcss({ maxWidth: '640px' });
@@ -197,6 +198,8 @@ function LiveSample() {
     return () => clearInterval(timer);
   }, [running, pollRun]);
 
+  const isAdmin = useIsAdmin();
+
   const start = async () => {
     setStarting(true);
     setError(null);
@@ -227,10 +230,11 @@ function LiveSample() {
         <Text>
           Runs the 3 demo tickets against the model now, using the same code as the panel. It uses up
           to 6 of today's model calls. The results show here and are not added to the table above.
+          {isAdmin === false ? ' Only a Jira administrator can run it.' : ''}
         </Text>
       </Box>
       <Inline>
-        <LoadingButton appearance="primary" isLoading={starting || running} onClick={start}>
+        <LoadingButton appearance="primary" isLoading={starting || running} isDisabled={isAdmin === false} onClick={start}>
           Run 3-case live sample
         </LoadingButton>
       </Inline>
