@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The evidence for Overruled</title>
+<meta name="description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
+<meta property="og:title" content="Your team already decided this.">
+<meta property="og:description" content="Overruled catches the Jira ticket that breaks a decision your team already made, and quotes both sides.">
+<meta property="og:image" content="https://overruled-henna.vercel.app/share.png">
+<meta property="og:url" content="https://overruled-henna.vercel.app/evidence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe71f">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+    <a class="name" href="/">Overruled</a>
+    <nav aria-label="Page">
+      <a href="#jira">In Jira</a>
+      <a href="#agents">For agents</a>
+      <a href="#results">Results</a>
+      <a href="/#try">Test it</a>
+    </nav>
+</header>
+<main id="main">
+<div class="yellow"><section class="hero"><h1>The evidence</h1><div class="pitch"><p>Real screenshots, real replies and all 44 test tickets, including what the test doesn’t prove.</p></div></section></div>
+
+<section class="jira" id="jira" aria-labelledby="jira-title">
+  <div class="words">
+    <h2 id="jira-title">It shows up on the ticket, before anyone writes code</h2>
+    <p>Both quotes, who approved the rule, and a link to where it was decided. Then it’s your call: send it for review, dismiss it, or put the case for changing the rule.</p>
+  </div>
+  <div class="shot" tabindex="0" role="region" aria-label="Conflict panel screenshot"><img src="panel.png" width="1400" height="840" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers Create review task, Record intentional override and Dismiss."></div>
+</section>
+
+<section class="jira quiet" aria-labelledby="quiet-title">
+  <div class="words">
+    <h2 id="quiet-title">When it can’t prove it, it says nothing</h2>
+    <p>This ticket uses nearly the same words but breaks nothing. So there’s no comment and no label, and the panel shows which check stopped it.</p>
+    <p>The language model proposes and fixed rules decide. The last check asks the model a second question: could both be true at once? If the model is down, you get an error and never a guess.</p>
+  </div>
+  <div class="shot" tabindex="0" role="region" aria-label="Not flagged panel screenshot"><img src="quiet.png" width="1232" height="955" loading="lazy" alt="The Overruled panel on the read replica ticket. It says Related, not proven, and lists the six checks a conflict must pass. The third one stopped it: the model did not read the issue as going against the decision."></div>
+</section>
+
+<section class="register" aria-labelledby="register-title">
+  <div class="head">
+    <h2 id="register-title">The rules are the ones you already wrote</h2>
+    <p>Choose “Record decision” on a Confluence page or a Jira comment. Overruled pulls out the rule, the reason and the approver, and an admin confirms it. When a decision is replaced, the old one stops counting.</p>
+  </div>
+  <div class="shot" tabindex="0" role="region" aria-label="Decision list screenshot"><img src="register.png" width="1563" height="784" loading="lazy" alt="The list of recorded decisions in Jira: five active and one superseded, each with who approved it, when it is due for review and a link to its source."></div>
+</section>
+
+<section class="agents" id="agents" aria-labelledby="agents-title">
+  <div class="words">
+    <h2 id="agents-title">Your coding agent can ask first</h2>
+    <p>Overruled runs an MCP server through Atlassian, so an agent can check its plan before it writes a line. The same three tools power a Rovo agent you can ask in plain words.</p>
+    <p>No proof comes back as <code>abstained</code>, so silence never reads as a yes. Agents can read <a href="skill.md">skill.md</a>.</p>
+  </div>
+  <div class="calls" data-calls>
+    <section>
+      <h3>Does this plan break a rule?</h3>
+      <pre tabindex="0"><b>check-conflict</b>
+  text: "The Shipping service will query the
+         Orders database directly to get
+         delivery addresses."
+
+<i>state</i>          <em>conflict</em>
+<i>abstained</i>      false
+<i>approver</i>       Priya Raman
+<i>decisionQuote</i>  "No service reads or writes another
+                service's database; data owned by
+                another service is fetched through
+                that service's API or its published
+                events."</pre>
+      <p>Answered in 3.3 seconds.</p>
+    </section>
+    <section>
+      <h3>What if no rule applies?</h3>
+      <pre tabindex="0"><b>check-conflict</b>
+  text: "Change the colour of the login
+         button to green."
+
+<i>state</i>          none
+<i>abstained</i>      true
+<i>reason</i>         "No conflict with a recorded decision
+                could be shown."</pre>
+      <p>Answered in 2.3 seconds.</p>
+    </section>
+    <section>
+      <h3>What have we decided?</h3>
+      <pre tabindex="0"><b>search-decisions</b>
+  query: "kubernetes"
+
+<i>decisions</i>      []
+<i>summary</i>        "I have no recorded decision on that."</pre>
+      <p>Answered in 0.7 seconds.</p>
+    </section>
+    <section>
+      <h3>Why did we decide it?</h3>
+      <pre tabindex="0"><b>explain-decision</b>
+  decisionId: "DEC-S47PE3"
+
+<i>status</i>         active
+<i>approver</i>       Priya Raman
+<i>decidedOn</i>      2026-04-14
+<i>reviewOn</i>       2027-04-14
+<i>rationale</i>      "Direct reads turn a private schema
+                into a public contract, so the owning
+                team can no longer change its tables
+                without breaking callers it cannot
+                see."</pre>
+      <p>Answered in 2.2 seconds.</p>
+    </section>
+    <p class="note">Real replies from the live MCP server, shortened and laid out to fit.</p>
+  </div>
+</section>
+
+<section class="results" id="results" aria-labelledby="results-title">
+  <h2 id="results-title">44 tickets it had never seen</h2>
+  <p class="lead">18 break a decision. 26 don’t. I locked them in the repository before tuning anything, then ran the test once. Each square is one ticket. Pick any of them.</p>
+  <div data-eval><p>The numbers are in <a href="data/eval-results.json">eval-results.json</a>.</p></div>
+  <div class="cols last">
+    <p><b>The model alone tied with the full app,</b> so this set was too easy to show that the checks make it more accurate. What they give you is a guarantee: nothing is flagged unless both quotes are real and the decision is still in force.</p>
+    <p>I wrote and labelled every case myself, and the set is small. Treat it as a comparison between versions. It won’t tell you how Overruled does on your own tickets.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Made by Ricky Gole for Codegeist 2026. <a href="https://github.com/Rickygole/overruled">Source on GitHub</a>. Not affiliated with Atlassian. Jira and Confluence are trademarks of Atlassian.</p>
+</footer>
+</body>
+</html>

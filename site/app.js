@@ -1,9 +1,7 @@
-// The ticket replay, the results squares and the copy buttons. The page reads fine without this file.
+// The results squares, the example agent calls and the copy buttons. The pages read fine without this file.
 
 (function () {
   'use strict';
-
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function el(parent, tag, text, cls) {
     var e = document.createElement(tag);
@@ -42,22 +40,6 @@
     });
   }
 
-  // ---------- the bench: data/demo.json is written by eval/record-demo.mjs ----------
-
-  var CHECKS = [
-    ['status', 'Decision still in force'],
-    ['quotes', 'Both quotes are real'],
-    ['label', 'They contradict'],
-    ['confidence', 'Model is sure enough'],
-    ['sharedTag', 'Same subject'],
-    ['secondPass', 'Can’t both be true']
-  ];
-  var STOPPED = { consistent: 'They don’t contradict', ambiguous: 'Too vague to say', unrelated: 'Not about this decision' };
-
-  var bench = document.querySelector('[data-bench]');
-  var get = function (name) { return bench.querySelector('[data-' + name + ']'); };
-  var timers = [];
-
   /** Writes `text`, marking `quote` where it appears word for word. Returns true if it did. */
   function write(node, text, quote) {
     node.textContent = '';
@@ -67,87 +49,6 @@
     el(node, 'mark', quote);
     node.appendChild(document.createTextNode(text.slice(at + quote.length)));
     return true;
-  }
-
-  function outcome(f) {
-    var stopped = false;
-    return CHECKS.map(function (c) {
-      if (stopped) return { cls: 'skip-check', text: c[1] };
-      if (f.stoppedBy === c[0]) {
-        stopped = true;
-        return { cls: 'stop', text: c[0] === 'label' ? STOPPED[f.label] || c[1] : c[1] };
-      }
-      // With an unrelated ticket there is nothing to quote, so that check never ran.
-      if (c[0] === 'quotes' && !f.gates.quotes) return { cls: 'skip-check', text: c[1] };
-      return { cls: 'pass', text: c[1] };
-    });
-  }
-
-  function show(run, animate) {
-    var f = run.finding;
-    timers.forEach(clearTimeout);
-    timers = [];
-    bench.classList.remove('play');
-
-    var inSummary = write(get('ticket'), run.summary, f.itemQuote);
-    write(get('body'), run.description, inSummary ? null : f.itemQuote);
-    get('adr').textContent = f.adr + ', approved by ' + f.approver;
-    write(get('decision'), f.statement, f.decisionQuote);
-
-    var results = outcome(f);
-    var list = get('checks');
-    list.textContent = '';
-    var items = results.map(function (r, i) { return el(list, 'li', CHECKS[i][1], 'wait'); });
-    var verdict = get('verdict');
-
-    function settle(i) {
-      items[i].className = results[i].cls;
-      items[i].textContent = results[i].text;
-      var note = { pass: 'passed', stop: 'stopped here', 'skip-check': 'not needed' }[results[i].cls];
-      el(items[i], 'span', ', ' + note, 'visually-hidden');
-    }
-    function rule() {
-      verdict.textContent = '';
-      var conflict = run.state === 'conflict';
-      verdict.className = 'verdict' + (conflict ? ' conflict' : '');
-      el(verdict, 'strong', conflict ? 'Conflict' : 'Left alone');
-      var took = ' Answered in ' + (run.ms / 1000).toFixed(1) + ' seconds.';
-      el(verdict, 'p', (conflict
-        ? 'All six checks passed, so the ticket is flagged with both quotes.'
-        : run.state === 'related'
-          ? 'Related to ' + f.adr + ', but nothing is broken. Nothing is posted on the ticket.'
-          : run.reason + ' Nothing is posted on the ticket.') + took);
-    }
-
-    if (!animate || calm.matches) {
-      results.forEach(function (r, i) { settle(i); });
-      rule();
-      return;
-    }
-    verdict.className = 'verdict';
-    verdict.textContent = '';
-    void bench.offsetWidth; // restart the animation
-    bench.classList.add('play');
-    results.forEach(function (r, i) { timers.push(setTimeout(settle, 1050 + i * 170, i)); });
-    timers.push(setTimeout(rule, 1050 + results.length * 170 + 120));
-  }
-
-  if (bench) {
-    load('data/demo.json', function (data) {
-      var queue = get('queue');
-      queue.textContent = '';
-      var buttons = data.runs.map(function (run, i) {
-        var b = el(queue, 'button', run.summary);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(i === 0));
-        b.addEventListener('click', function () {
-          buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-          show(run, true);
-        });
-        return b;
-      });
-      show(data.runs[0], true);
-    });
   }
 
   // ---------- agent calls: one example at a time instead of four stacked ----------
