@@ -32,7 +32,7 @@
 <main id="main">
 <div class="yellow">
   <section class="hero">
-    <h1>Your team already <br class="wide">decided this.</h1>
+    <h1>Your team already <br>decided this.</h1>
     <div class="pitch">
       <p>Overruled catches the Jira ticket that breaks a decision you’ve already made, and shows you both sentences.</p>
       <p class="acts"><a class="button" href="/install">Install for Jira</a> <a class="plain" href="#try">How to test it</a></p>
@@ -80,15 +80,24 @@
     <h2 id="jira-title">It shows up on the ticket, before anyone writes code</h2>
     <p>Both quotes, who approved the rule, and a link to where it was decided. Then it’s your call: send it for review, dismiss it, or put the case for changing the rule.</p>
   </div>
-  <img src="panel.png" width="1400" height="840" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers Create review task, Record intentional override and Dismiss.">
+  <div class="shot" tabindex="0" role="region" aria-label="Conflict panel screenshot"><img src="panel.png" width="1400" height="840" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers Create review task, Record intentional override and Dismiss."></div>
 </section>
 
-<section class="quiet" aria-labelledby="quiet-title">
-  <h2 id="quiet-title">When it can’t prove it, it says nothing</h2>
-  <div class="cols">
-    <p>The language model proposes and fixed rules decide. A conflict has to pass all six checks, including a second question to the model: could both be true at once? One miss and the ticket isn’t flagged. If the model is down, you get an error and never a guess.</p>
-    <p>Decisions come from where you already write them. Choose “Record decision” on a Confluence page or a Jira comment, and Overruled pulls out the rule, the reason and the approver. An admin confirms each one first.</p>
+<section class="jira quiet" aria-labelledby="quiet-title">
+  <div class="words">
+    <h2 id="quiet-title">When it can’t prove it, it says nothing</h2>
+    <p>This ticket uses nearly the same words but breaks nothing. So there’s no comment and no label, and the panel shows which check stopped it.</p>
+    <p>The language model proposes and fixed rules decide. The last check asks the model a second question: could both be true at once? If the model is down, you get an error and never a guess.</p>
   </div>
+  <div class="shot" tabindex="0" role="region" aria-label="Not flagged panel screenshot"><img src="quiet.png" width="1232" height="955" loading="lazy" alt="The Overruled panel on the read replica ticket. It says Related, not proven, and lists the six checks a conflict must pass. The third one stopped it: the model did not read the issue as going against the decision."></div>
+</section>
+
+<section class="register" aria-labelledby="register-title">
+  <div class="head">
+    <h2 id="register-title">The rules are the ones you already wrote</h2>
+    <p>Choose “Record decision” on a Confluence page or a Jira comment. Overruled pulls out the rule, the reason and the approver, and an admin confirms it. When a decision is replaced, the old one stops counting.</p>
+  </div>
+  <div class="shot" tabindex="0" role="region" aria-label="Decision list screenshot"><img src="register.png" width="1563" height="784" loading="lazy" alt="The list of recorded decisions in Jira: five active and one superseded, each with who approved it, when it is due for review and a link to its source."></div>
 </section>
 
 <section class="agents" id="agents" aria-labelledby="agents-title">

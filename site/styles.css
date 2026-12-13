@@ -14,7 +14,7 @@
   --line: #d2d2d2;
   --red: #d0121a;
   --edge: clamp(1.25rem, 4.5vw, 5rem);
-  --gap: clamp(5rem, 11vw, 10rem);
+  --gap: clamp(4rem, 7.5vw, 7.5rem);
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -173,11 +173,20 @@ mark {
 .jira, .agents, .try { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); padding: var(--gap) var(--edge) 0; }
 .words { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
 .words > p { max-width: 34rem; }
-.jira img { border: 1px solid var(--line); padding: clamp(0.75rem, 1.5vw, 1.5rem); }
+.shot { min-width: 0; overflow-x: auto; border: 3px solid var(--ink); padding: clamp(0.75rem, 1.5vw, 1.5rem); }
+.shot img { width: 100%; min-width: 36rem; }
 @media (min-width: 64rem) { .jira { grid-template-columns: 5fr 7fr; align-items: center; } }
 
-.quiet { padding: var(--gap) var(--edge); }
-.quiet h2 { max-width: 13ch; font-size: clamp(2.75rem, 8vw, 7.5rem); line-height: 0.92; letter-spacing: -0.045em; word-spacing: 0.05em; font-weight: 900; }
+.register { padding: var(--gap) var(--edge); }
+.register .head { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.register .head p { max-width: 36rem; }
+.register .shot img { min-width: 46rem; }
+@media (min-width: 64rem) {
+  .jira.quiet { grid-template-columns: 7fr 5fr; }
+  .quiet .shot { order: -1; }
+  .register .head { grid-template-columns: 1fr 1fr; align-items: end; }
+}
+
 .cols { display: grid; gap: 1.25rem clamp(2rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 3.5rem); max-width: 72rem; }
 @media (min-width: 56rem) { .cols { grid-template-columns: 1fr 1fr; } }
 
@@ -250,4 +259,19 @@ footer { padding: 2rem var(--edge); background: var(--yellow); font-size: 1rem; 
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-@media (max-width: 63.99rem) { .wide { display: none; } }
+@media (max-width: 63.99rem) { h1 br { display: none; } }
+
+/* A laptop window is short: put the headline on one line so the verdict is on the first screen. */
+@media (min-width: 68rem) and (max-height: 56rem) {
+  h1 { font-size: 6.1vw; line-height: 1; }
+  h1 br { display: none; }
+  .top { padding-block: 0.4rem; }
+  .hero { gap: 0.5rem; padding-block: 0.25rem 1.25rem; }
+  .pitch p:first-child { max-width: none; font-size: 1.25rem; text-wrap: balance; }
+  .pitch .button { padding-block: 0.7rem; }
+  .queue h2 { padding-block: 0.7rem 0.6rem; }
+  .queue button { padding-block: 0.55rem; }
+  .papers { padding-block: 1.25rem 1rem; }
+  .checks li { padding-block: 0.45rem; }
+  .verdict { min-height: 5.5rem; padding-block: 0.75rem; }
+}
