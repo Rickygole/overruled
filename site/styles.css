@@ -194,14 +194,24 @@ mark {
 
 .agents { background: var(--ink); color: #fff; padding-block: clamp(4rem, 8vw, 7.5rem); }
 .agents :focus-visible { outline-color: var(--yellow); }
-.agents dl { display: grid; gap: 0.9rem; }
-.agents dt { font: 600 1.0625rem var(--mono); color: var(--yellow); }
-.agents figure { min-width: 0; align-self: center; }
+.calls { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: start; }
+.calls section > p, .calls .note { margin-top: 0.75rem; font-size: 1rem; color: #c4c4c4; }
+.calls h3 { margin-bottom: 0.75rem; font-size: 1.125rem; }
+.calls.live { gap: 0; }
+.calls.live h3 { display: none; }
+.tabs { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid #5c5c5c; border-bottom: 0; }
+.tabs button { padding: 0.8rem 1rem; border: 0; background: none; color: #fff; font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.tabs button:nth-child(even) { border-left: 1px solid #5c5c5c; }
+.tabs button:nth-child(n+3) { border-top: 1px solid #5c5c5c; }
+.tabs button:hover { background: #2b2b2b; }
+.tabs button[aria-selected="true"] { background: var(--yellow); color: var(--ink); }
+.tabs button:focus-visible { outline-offset: -6px; }
+.tabs button[aria-selected="true"]:focus-visible { outline-color: var(--ink); }
+@media (min-width: 40rem) { .calls.live pre { min-height: 24rem; } }
 .agents pre { overflow-x: auto; padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid #5c5c5c; font: 400 clamp(0.8125rem, 1.12vw, 1rem)/1.65 var(--mono); }
 .agents pre b { color: var(--yellow); }
 .agents pre i { font-style: normal; color: #b4b4b4; }
 .agents pre em { font-style: normal; font-weight: 700; background: var(--red); padding: 0.1em 0.45em; }
-.agents figcaption { margin-top: 0.9rem; font-size: 1rem; color: #c4c4c4; }
 @media (min-width: 64rem) { .agents { grid-template-columns: 5fr 6fr; } }
 
 /* results: one square per ticket */
@@ -214,16 +224,29 @@ mark {
 .run p { font-size: 1rem; color: var(--soft); }
 .run.us h3 { font-size: 1.625rem; font-weight: 850; letter-spacing: -0.03em; }
 .run.us p { color: inherit; }
-.squares { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(1rem, 2.5vw, 2.5rem); }
-.squares span { display: flex; flex-wrap: wrap; gap: 3px; }
-.squares i { width: clamp(0.8rem, 1.5vw, 1.45rem); aspect-ratio: 1; background: #d9d9d9; }
-.squares .hit { background: var(--ink); }
-.squares .miss { background: none; border: 2px solid var(--ink); }
-.squares .wrong { background: var(--red); }
+.squares { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.75rem, 1.6vw, 1.75rem); }
+.squares > span { display: flex; flex-wrap: wrap; }
+.squares button { width: clamp(1.5rem, 1.62vw, 1.75rem); aspect-ratio: 1; padding: 1.5px; border: 0; background: none; cursor: pointer; }
+.squares i { display: block; width: 100%; height: 100%; background: #d9d9d9; }
+.squares .hit i, .key .hit { background: var(--ink); }
+.squares .miss i, .key .miss { background: #fff; border: 2px solid var(--ink); }
+.squares .wrong i, .key .wrong { background: var(--red); }
+.squares button:hover i { outline: 2px solid var(--ink); }
+.squares .on { background: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); position: relative; z-index: 1; }
+.squares button:focus-visible { outline-offset: 2px; z-index: 2; position: relative; }
 .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 2rem; font-size: 1rem; }
 .key li { display: flex; align-items: center; gap: 0.6rem; }
-.key .squares i { width: 1.1rem; }
-@media (min-width: 64rem) { .run { grid-template-columns: 22rem 1fr; align-items: center; } }
+.key i { width: 1.1rem; height: 1.1rem; background: #d9d9d9; }
+.ticket { margin-top: 2rem; border: 3px solid var(--ink); }
+.ticket .papers { padding-bottom: 1.5rem; }
+.did { display: grid; border-top: 1px solid var(--line); }
+.did li { padding: 0.85rem clamp(1.25rem, 2.6vw, 2.25rem); }
+.did b { display: block; line-height: 1.25; }
+.did .bad { background: var(--red); color: #fff; }
+.did .bad.miss { background: #efefef; color: inherit; }
+@media (min-width: 48rem) { .did { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .did { grid-template-columns: repeat(4, 1fr); } .ticket .papers { min-height: 14rem; } .run p span { display: block; } }
+@media (min-width: 64rem) { .run { grid-template-columns: 17rem 1fr; align-items: center; } }
 
 /* try */
 
@@ -274,4 +297,11 @@ footer { padding: 2rem var(--edge); background: var(--yellow); font-size: 1rem; 
   .papers { padding-block: 1.25rem 1rem; }
   .checks li { padding-block: 0.45rem; }
   .verdict { min-height: 5.5rem; padding-block: 0.75rem; }
+}
+
+/* All 44 squares on one line, so the picked ticket stays in view below them. */
+@media (min-width: 80rem) {
+  .squares { flex-wrap: nowrap; gap: 1.25rem; }
+  .squares > span { flex-wrap: nowrap; }
+  .squares button { width: clamp(1rem, 1.4vw, 1.45rem); }
 }

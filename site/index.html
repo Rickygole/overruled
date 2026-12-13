@@ -104,38 +104,70 @@
   <div class="words">
     <h2 id="agents-title">Your coding agent can ask first</h2>
     <p>Overruled runs an MCP server through Atlassian, so an agent can check its plan before it writes a line. The same three tools power a Rovo agent you can ask in plain words.</p>
-    <dl>
-      <dt>check-conflict</dt><dd>Does this plan break a rule?</dd>
-      <dt>search-decisions</dt><dd>What have we decided about this?</dd>
-      <dt>explain-decision</dt><dd>Why, who approved it, what replaced it?</dd>
-    </dl>
     <p>No proof comes back as <code>abstained</code>, so silence never reads as a yes. Agents can read <a href="skill.md">skill.md</a>.</p>
   </div>
-  <figure>
-    <pre tabindex="0"><b>check-conflict</b>
+  <div class="calls" data-calls>
+    <section>
+      <h3>Does this plan break a rule?</h3>
+      <pre tabindex="0"><b>check-conflict</b>
   text: "The Shipping service will query the
          Orders database directly to get
          delivery addresses."
 
-<i>state</i>         <em>conflict</em>
-<i>abstained</i>     false
-<i>decisionId</i>    DEC-S47PE3
-<i>approver</i>      Priya Raman
-<i>decisionQuote</i> "No service reads or writes another
-               service's database; data owned by
-               another service is fetched through
-               that service's API or its published
-               events."
-<i>itemQuote</i>     "The Shipping service will query the
-               Orders database directly to get
-               delivery addresses."</pre>
-    <figcaption>A real reply from the live MCP server, shortened and laid out to fit. It took 3.3 seconds.</figcaption>
-  </figure>
+<i>state</i>          <em>conflict</em>
+<i>abstained</i>      false
+<i>approver</i>       Priya Raman
+<i>decisionQuote</i>  "No service reads or writes another
+                service's database; data owned by
+                another service is fetched through
+                that service's API or its published
+                events."</pre>
+      <p>Answered in 3.3 seconds.</p>
+    </section>
+    <section>
+      <h3>What if no rule applies?</h3>
+      <pre tabindex="0"><b>check-conflict</b>
+  text: "Change the colour of the login
+         button to green."
+
+<i>state</i>          none
+<i>abstained</i>      true
+<i>reason</i>         "No conflict with a recorded decision
+                could be shown."</pre>
+      <p>Answered in 2.3 seconds.</p>
+    </section>
+    <section>
+      <h3>What have we decided?</h3>
+      <pre tabindex="0"><b>search-decisions</b>
+  query: "kubernetes"
+
+<i>decisions</i>      []
+<i>summary</i>        "I have no recorded decision on that."</pre>
+      <p>Answered in 0.7 seconds.</p>
+    </section>
+    <section>
+      <h3>Why did we decide it?</h3>
+      <pre tabindex="0"><b>explain-decision</b>
+  decisionId: "DEC-S47PE3"
+
+<i>status</i>         active
+<i>approver</i>       Priya Raman
+<i>decidedOn</i>      2026-04-14
+<i>reviewOn</i>       2027-04-14
+<i>rationale</i>      "Direct reads turn a private schema
+                into a public contract, so the owning
+                team can no longer change its tables
+                without breaking callers it cannot
+                see."</pre>
+      <p>Answered in 2.2 seconds.</p>
+    </section>
+    <p class="note">Real replies from the live MCP server, shortened and laid out to fit.</p>
+  </div>
 </section>
 
 <section class="results" id="results" aria-labelledby="results-title">
   <h2 id="results-title">44 tickets it had never seen</h2>
-  <p class="lead">18 break a decision. 26 don’t. I locked them in the repository before tuning anything, then ran the test once. Each square is one ticket.</p>
+  <p class="lead">18 break a decision. 26 don’t. I locked them in the repository before tuning anything, then ran the test once. Each square is one ticket. Pick any of them.</p>
   <div data-eval><p>The numbers are in <a href="data/eval-results.json">eval-results.json</a>.</p></div>
   <div class="cols">
     <p><b>The model alone tied with the full app,</b> so this set was too easy to show that the checks make it more accurate. What they give you is a guarantee: nothing is flagged unless both quotes are real and the decision is still in force.</p>
