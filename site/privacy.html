@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Overruled for Jira</title>
+<meta name="description" content="What Overruled reads, where it sends it, and what it keeps.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="/">Overruled</a>
+</header>
+
+<main id="main">
+<section class="row" aria-labelledby="t1">
+  <h1 id="t1">Privacy</h1>
+  <div>
+    <p>This covers the Overruled app for Jira and Confluence. Last changed 13 December 2026.</p>
+    <h3>What leaves Atlassian</h3>
+    <p>To check an issue, the app sends its summary and description, plus the recorded decisions that look related, to Groq, an outside company that runs the language model. To record a decision, it sends the comment or page you picked. Nothing else is sent to anyone.</p>
+    <p>Issues with a security level, restricted comments and restricted pages are not sent.</p>
+    <h3>What the app keeps</h3>
+    <p>Decisions and their quotes, the last result for each issue, notes people write when they dismiss or override a conflict, and settings. Some of these hold the Atlassian account ID of the person who acted, and the names written in your decisions. They stay in Atlassian’s app storage for your site.</p>
+    <h3>Who can see it</h3>
+    <p>People see a decision’s content only if they can open the issue, comment or page it came from. The developer does not look at your data, and the app’s logs hold issue keys and error messages but no issue text.</p>
+    <h3>Removing it</h3>
+    <p>Uninstalling the app removes its access to your site. Atlassian then deletes its stored data on its own schedule.</p>
+    <h3>Questions</h3>
+    <p>Open an issue on <a href="https://github.com/Rickygole/overruled/issues">GitHub</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Not affiliated with Atlassian. Jira and Confluence are trademarks of Atlassian.</p>
+</footer>
+</body>
+</html>
