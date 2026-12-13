@@ -40,7 +40,19 @@ prepared answers to fall back on.
 ## Evaluation
 
 <!-- eval:start -->
-The locked test has not been run yet.
+On the 44 locked cases, run once on 13 December 2026 with `openai/gpt-oss-120b`:
+
+| System | Conflicts caught (of 18) | False flags (of 26) |
+|---|---|---|
+| Matching names only, no model | 12 | 15 |
+| The model with no checks | 18 | 0 |
+| Overruled without the last check | 13 | 0 |
+| **Overruled** | **18** | **0** |
+
+The model with no checks did exactly as well, so this set doesn't show that the checks make the app more
+accurate. The cases were too easy to tell the two apart. What the checks do give is a guarantee: nothing
+is flagged unless both quotes are in their sources and the decision is still in force. With this few
+cases, a true false flag rate of around 10% could still show up as zero.
 <!-- eval:end -->
 
 There are 32 development cases and 44 test cases, all synthetic, written and labelled by one person.
