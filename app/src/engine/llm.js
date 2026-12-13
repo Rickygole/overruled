@@ -1,6 +1,7 @@
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 const MODELS = { classify: 'openai/gpt-oss-120b', extract: 'openai/gpt-oss-20b' };
 const MAX_RETRY_WAIT_SEC = 10;
+const TIMEOUT_MS = 25_000;
 
 export class LlmError extends Error {
   /** @param {'rate_limited'|'quota'|'bad_output'|'http'|'not_configured'} kind */
@@ -56,6 +57,15 @@ function readCompletion(body) {
   return json;
 }
 
+/** Rejects if the promise takes too long. Works with any fetch, including ones without AbortSignal. */
+function withTimeout(promise, ms) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new LlmError('http', 'The model took too long to reply.')), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 export function createGroqClient({
   apiKey,
   fetchImpl,
@@ -63,6 +73,7 @@ export function createGroqClient({
   maxRetries = 1,
   sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
   onUsage,
+  timeoutMs = TIMEOUT_MS,
 } = {}) {
   const chosen = { ...MODELS, ...models };
 
@@ -88,8 +99,9 @@ export function createGroqClient({
     for (let attempt = 0; ; attempt += 1) {
       let res;
       try {
-        res = await fetchImpl(ENDPOINT, request);
-      } catch {
+        res = await withTimeout(fetchImpl(ENDPOINT, request), timeoutMs);
+      } catch (error) {
+        if (error instanceof LlmError) throw error;
         throw new LlmError('http', 'The model could not be reached.');
       }
       if (res.ok) {
