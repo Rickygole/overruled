@@ -222,9 +222,9 @@ export async function runEval({
   }
   const date = new Date(now()).toISOString().slice(0, 10);
   const summary = {
-    status: 'complete', split, final, date, promptVersion, models: [...models], gitSha: gitSha(),
-    threshold: cfg.threshold, today: cfg.today, nCases: cases.length,
-    labeller: 'One person wrote all cases and labels. Synthetic data.',
+    status: 'complete', split, final, date, promptVersion, models: [...models], model: [...models].join(', '), gitSha: gitSha(),
+    threshold: cfg.threshold, today: cfg.today, nCases: cases.length, cases: cases.length,
+    labelNote: 'One person wrote all cases and labels. Synthetic data.',
     ablations, groups,
   };
   const outPath = join(resultsDir, `${split}-${date}${split === 'test' ? `-${sha(promptVersion).slice(0, 6)}` : ''}.json`);
