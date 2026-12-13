@@ -27,6 +27,9 @@ function writeJson(path, value) {
   writeFileSync(`${path}.tmp`, JSON.stringify(value, null, 2));
   renameSync(`${path}.tmp`, path);
 }
+// The paced fetch waits for the rate limit, so the app's own reply timeout would fail cases the
+// model was never asked about.
+const PACED_TIMEOUT_MS = 30 * 60_000;
 const loadCases = (path) => readFileSync(path, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const estimateTokens = (body) => {
   const req = JSON.parse(body);
@@ -186,7 +189,7 @@ export async function runEval({
   if (planOnly) return { planned: classifyCalls };
 
   const paced = createPacedFetch({ fetchImpl, cacheDir, apiKey, maxCalls, sleep, now });
-  const llm = engine.createGroqClient({ apiKey: apiKey || 'cache-only', fetchImpl: paced.fetch, sleep });
+  const llm = engine.createGroqClient({ apiKey: apiKey || 'cache-only', fetchImpl: paced.fetch, sleep, timeoutMs: PACED_TIMEOUT_MS });
   const results = { keywordOnly: [], llmAlone: [], noSecondPass: [], full: [] };
   const perCase = [];
   const models = new Set();
