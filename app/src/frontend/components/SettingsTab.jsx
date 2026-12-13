@@ -127,7 +127,7 @@ export function SettingsTab({ onDataChanged }) {
     (key) => projectOptions.find((o) => o.value === key) || { label: key, value: key },
   );
   const validMonths = Number.isInteger(settings.reviewMonths) && settings.reviewMonths >= 1 && settings.reviewMonths <= 60;
-  const validBudget = Number.isInteger(settings.dailyCallBudget) && settings.dailyCallBudget >= 0 && settings.dailyCallBudget <= 1000;
+  const validBudget = Number.isInteger(settings.dailyCallBudget) && settings.dailyCallBudget >= 0 && settings.dailyCallBudget <= 500;
 
   return (
     <Stack space="space.600">

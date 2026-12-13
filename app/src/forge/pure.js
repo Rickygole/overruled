@@ -60,7 +60,7 @@ export function mergeSettings(current, patch) {
   };
   number('threshold', 0.5, 0.99, false);
   number('reviewMonths', 1, 60, true);
-  number('dailyCallBudget', 0, 1000, true);
+  number('dailyCallBudget', 0, 500, true);
   if (patch.commentOnConflict !== undefined) {
     if (typeof patch.commentOnConflict !== 'boolean') throw new InputError('commentOnConflict must be true or false');
     next.commentOnConflict = patch.commentOnConflict;
@@ -114,6 +114,9 @@ export function clearedCommentAdf(decisionId) {
       `Overruled:${decisionId}`,
   );
 }
+
+export const SECURED_ISSUE = 'This issue has a security level, so its text is never sent to the model and it was not checked.';
+export const PERSONAL_LIMIT_REACHED = 'You have reached your daily limit for checks started by hand. New issues are still checked automatically.';
 
 // ---------- permissions ----------
 
@@ -195,10 +198,11 @@ export function redactResult(result, hiddenIds) {
  * A cached check is reusable when the text and decision set are unchanged and no decision behind a
  * conflict has stopped being active since (for example, it passed its review date).
  */
-export function isFreshCheck(prior, { contentHash, decisionsVersion, activeIds }) {
+export function isFreshCheck(prior, { contentHash, decisionsVersion, activeIds, promptVersion }) {
   return Boolean(
     prior &&
       prior.state !== 'error' &&
+      prior.promptVersion === promptVersion &&
       prior.contentHash === contentHash &&
       prior.decisionsVersion === decisionsVersion &&
       prior.findings.every((f) => f.state !== 'conflict' || activeIds.has(f.decisionId)),
@@ -221,7 +225,7 @@ export function statusLabel(result, { checking = false, open = 0 } = {}) {
   if (!result) return { label: 'Not checked', type: 'default' };
   if (result.error || result.state === 'error') return { label: 'Check failed', type: 'moved' };
   if (open > 0) return { label: 'Conflict', type: 'removed' };
-  if (result.state === 'conflict') return { label: 'Dismissed', type: 'default' };
+  if (result.state === 'conflict') return { label: 'No open conflict', type: 'default' };
   if (result.state === 'related') return { label: 'Related, not proven', type: 'inprogress' };
   return { label: 'Nothing found', type: 'default' };
 }

@@ -42,7 +42,7 @@ test('a verified decision comes back proposed, with every quote verbatim', async
   assert.equal(d.evidence.length, 3);
   assert.equal(d.evidence[0].quote, 'We will not run Kafka for internal messaging.');
   assert.ok(d.evidence.slice(0, 2).every((e) => verifyQuote(e.quote, TEXT).ok && e.sourceId === '500' && e.quoteHash));
-  assert.deepEqual(d.extractedBy, { by: 'llm', model: 'fake-model', promptVersion: 'v1' });
+  assert.deepEqual(d.extractedBy, { by: 'llm', model: 'fake-model', promptVersion: 'v2' });
 });
 
 test('doctored, clipped or short quotes drop the decision', async () => {

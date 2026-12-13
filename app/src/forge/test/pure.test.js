@@ -69,6 +69,7 @@ test('cache freshness and dismissal depend on the content hash', () => {
   const now = { contentHash: 'h', decisionsVersion: 1, activeIds: new Set(['DEC-A1']) };
   assert.equal(p.isFreshCheck(result, now), true);
   assert.equal(p.isFreshCheck(result, { ...now, decisionsVersion: 2 }), false);
+  assert.equal(p.isFreshCheck(result, { ...now, promptVersion: 'newer' }), false);
   assert.equal(p.isFreshCheck(result, { ...now, activeIds: new Set() }), false);
   assert.equal(p.isFreshCheck({ ...result, state: 'error' }, now), false);
   const fb = [{ action: 'dismissed', decisionId: 'DEC-A1', contentHash: 'h' }];
@@ -82,7 +83,7 @@ test('the side bar label never shows a failed or dismissed check as a live confl
   assert.equal(label({ state: 'conflict' }, { checking: true, open: 1 }), 'Checking');
   assert.equal(label({ state: 'error', error: { kind: 'http' } }), 'Check failed');
   assert.equal(label({ state: 'conflict' }, { open: 1 }), 'Conflict');
-  assert.equal(label({ state: 'conflict' }, { open: 0 }), 'Dismissed');
+  assert.equal(label({ state: 'conflict' }, { open: 0 }), 'No open conflict');
   assert.equal(label({ state: 'related' }), 'Related, not proven');
   assert.equal(label({ state: 'none' }), 'Nothing found');
 });
