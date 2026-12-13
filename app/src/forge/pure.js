@@ -245,3 +245,12 @@ export const MAX_PAGE_CHARS = 6000;
 export function capText(text, max = MAX_PAGE_CHARS) {
   return text.length <= max ? { text, truncated: false } : { text: text.slice(0, max), truncated: true };
 }
+
+/** The type for an issue the app creates: Task if there is one, else an ordinary type, never a subtask. */
+export function pickIssueType(types) {
+  const usable = types.filter((t) => !t.subtask);
+  return usable.find((t) => (t.untranslatedName ?? t.name) === 'Task')
+    ?? usable.find((t) => t.hierarchyLevel === 0)
+    ?? usable.find((t) => t.name !== 'Epic')
+    ?? usable[0];
+}

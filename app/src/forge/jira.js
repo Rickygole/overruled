@@ -2,7 +2,7 @@
 import { route } from '@forge/api';
 import { adfToText, sha256Hex } from '../engine/index.js';
 import { request, canRead, HttpError } from './request.js';
-import { CONFLICT_LABEL, REVIEW_LABEL, isRestrictedComment } from './pure.js';
+import { CONFLICT_LABEL, REVIEW_LABEL, isRestrictedComment, pickIssueType } from './pure.js';
 import { getComment, putComment, getReviewTask, putReviewTask, claim, release } from './store.js';
 
 const jira = (as, url, options) => request('requestJira', as, url, options);
@@ -96,16 +96,16 @@ export async function setConflictLabel(issueKey, on) {
   });
 }
 
-async function firstIssueTypeId(projectKey, as) {
+async function taskTypeId(projectKey, as) {
   const page = await jira(as, route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
-  const type = (page.issueTypes ?? page.values ?? []).find((t) => !t.subtask);
+  const type = pickIssueType(page.issueTypes ?? page.values ?? []);
   if (!type) throw new HttpError(403, 'Finding an issue type you can create');
   return type.id;
 }
 
 /** `fields` holds summary, description (ADF) and labels. Returns the new issue key. */
 export async function createIssue(projectKey, fields, as = 'app') {
-  const issuetype = { id: await firstIssueTypeId(projectKey, as) };
+  const issuetype = { id: await taskTypeId(projectKey, as) };
   const body = { fields: { ...fields, project: { key: projectKey }, issuetype } };
   return (await jira(as, route`/rest/api/3/issue`, { method: 'POST', body })).key;
 }
