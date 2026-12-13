@@ -13,168 +13,108 @@
 <meta name="theme-color" content="#ffe71f">
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="world.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="vendor/three.js">
 <script src="app.js" defer></script>
+<script src="world/main.js" type="module"></script>
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<body class="home">
+<a class="skip" href="#try">Skip the game</a>
+<canvas class="world" data-world aria-hidden="true"></canvas>
 
-<header class="top">
-    <a class="name" href="#main">Overruled</a>
-    <nav aria-label="Page">
-      <a href="#jira">In Jira</a>
-      <a href="#agents">For agents</a>
-      <a href="#results">Results</a>
-      <a href="https://github.com/Rickygole/overruled">GitHub</a>
-    </nav>
+<header class="bar">
+  <a class="name" href="#main">Overruled</a>
+  <nav aria-label="Page">
+    <a href="#agent">The agent</a>
+    <a href="evidence.html">Evidence</a>
+    <a href="#try">Test it</a>
+    <a href="https://github.com/Rickygole/overruled">GitHub</a>
+  </nav>
 </header>
 
 <main id="main">
-<div class="yellow">
-  <section class="hero">
-    <h1>Your team already <br>decided this.</h1>
-    <div class="pitch">
-      <p>Overruled catches the Jira ticket that breaks a decision you’ve already made, and shows you both sentences.</p>
-      <p class="acts"><a class="button" href="/install">Install for Jira</a> <a class="plain" href="#try">How to test it</a></p>
-    </div>
-  </section>
+<section class="court" data-court data-mode="title">
+  <div class="intro">
+    <h1><span class="flat-name">Overruled</span> Your team already decided this. Somebody just opened a ticket that breaks it.</h1>
+    <p class="go"><button type="button" class="push red" data-play disabled>Play the judge</button> <a class="push" href="/install">Install for Jira</a></p>
+  </div>
 
-  <section class="bench" aria-labelledby="bench-title" data-bench>
-    <div class="queue">
-      <h2 id="bench-title">Pick a ticket</h2>
-      <div data-queue>
-        <p class="only">Billing service reads directly from the Orders database</p>
-      </div>
+  <div class="hud">
+    <button type="button" data-quit>Quit</button>
+    <div class="pips" data-pips aria-hidden="true"></div>
+    <p>Score <b data-score>0</b></p>
+    <button type="button" data-sound aria-pressed="true">Sound on</button>
+    <div class="clock"><i data-time></i></div>
+  </div>
+  <p class="visually-hidden" data-read aria-live="polite"></p>
+  <div class="choice" data-choice>
+    <button type="button" class="push" data-pass><kbd>←</kbd> Let it through</button>
+    <p>Does the ticket break the rule?</p>
+    <button type="button" class="push red" data-overrule>Overrule it <kbd>→</kbd></button>
+  </div>
+
+  <div class="call" data-call role="status" hidden>
+    <h2 data-word></h2>
+    <p data-why></p>
+    <dl data-quotes><dt>The ticket says</dt><dd><mark data-q1></mark></dd><dt>The rule says</dt><dd><mark data-q2></mark></dd></dl>
+    <p class="others">In the recorded test, Overruled <b data-app></b>. Matching words <b data-words></b>.</p>
+    <button type="button" class="push red" data-next>Next ticket</button>
+  </div>
+
+  <div class="final">
+    <h2 data-total></h2>
+    <p data-sum></p>
+    <p class="go"><button type="button" class="push red" data-again>Play again</button> <button type="button" class="push" data-leave>See how the agent does it</button></p>
+    <p class="small">Tickets and rulings come from my recorded 44-ticket test. Across all of it, matching words caught 12 of 18 broken rules and wrongly flagged 14 of 26 tickets. Overruled got all 44 right, and so did the model without the checks. <a href="evidence.html#results">Open every ticket</a></p>
+  </div>
+</section>
+
+<div class="trip" id="agent">
+  <section data-step><div class="say">
+    <h2>An agent has a plan</h2>
+    <p class="when-0">It wants the Billing service to read straight from the Orders database. It’s quick, and it works. Your team ruled it out months ago.</p>
+    <p class="when-1">It wants to add a read replica for the Orders database. Your team has a rule about that database. Is this against it?</p>
+    <div class="pick" role="group" aria-label="Choose the plan">
+      <button type="button" data-run="0" aria-pressed="true">A plan that breaks a rule</button>
+      <button type="button" data-run="1" aria-pressed="false">One that only sounds like it</button>
     </div>
-    <div class="ruling" data-ruling>
-      <div class="papers">
-        <div class="paper">
-          <h3>The ticket</h3>
-          <p class="big" data-ticket><mark>Billing service reads directly from the Orders database</mark></p>
-          <p class="body" data-body>For faster reporting, the Billing service will read directly from the Orders database.</p>
-        </div>
-        <div class="paper">
-          <h3 data-adr>ADR-001, approved by Priya Raman</h3>
-          <p class="big" data-decision><mark>No service reads or writes another service's database; data owned by another service is fetched through that service's API or its published events.</mark></p>
-        </div>
-      </div>
-      <ol class="checks" data-checks>
-        <li class="pass">Decision still in force</li>
-        <li class="pass">Both quotes are real</li>
-        <li class="pass">They contradict</li>
-        <li class="pass">Model is sure enough</li>
-        <li class="pass">Same subject</li>
-        <li class="pass">Can’t both be true</li>
-      </ol>
-      <div class="verdict conflict" data-verdict aria-live="polite">
-        <strong>Conflict</strong>
-        <p>Flagged on the ticket, with both quotes.</p>
-      </div>
+  </div></section>
+  <section data-step><div class="say">
+    <h2>It asks before it builds</h2>
+    <p>The agent sends its plan to Overruled through Atlassian’s MCP server. A person doesn’t need to ask. In Jira, the same check runs when a ticket is created.</p>
+  </div></section>
+  <section data-step><div class="say">
+    <h2>It pulls the rules that could apply</h2>
+    <p class="when-0">Each one was written by your team in Jira or Confluence and confirmed by an admin. For this plan it checked four.</p>
+    <p class="when-1">Each one was written by your team in Jira or Confluence and confirmed by an admin. For this plan it checked two.</p>
+  </div></section>
+  <section data-step class="long"><div class="say">
+    <h2>Six gates</h2>
+    <p>The model proposes and fixed rules decide. Miss one gate and nothing gets flagged.</p>
+    <p class="when-0">This plan goes through all six.</p>
+    <p class="when-1">This one stops at the third. It uses the same words, but it doesn’t contradict anything.</p>
+    <div class="pick" role="group" aria-label="Change the plan">
+      <button type="button" data-run="0" aria-pressed="true">Breaks a rule</button>
+      <button type="button" data-run="1" aria-pressed="false">Only sounds like it</button>
     </div>
-  </section>
-  <p class="source">Recorded from the app’s own engine on 13 December 2026 and replayed here. The company and its tickets are made up.</p>
+  </div></section>
+  <section data-step><div class="say">
+    <h2 class="when-0">Overruled</h2>
+    <h2 class="when-1">Left alone</h2>
+    <p class="when-0">Both sentences go back word for word, with the name of the person who approved the rule. This one took 2.0 seconds.</p>
+    <p class="when-1">Nothing is posted on the ticket. The agent hears that no conflict was proved, which isn’t the same as a yes. This one took 1.1 seconds.</p>
+  </div></section>
+  <section data-step><div class="say">
+    <h2>Now it can build</h2>
+    <p class="when-0">The agent can change its plan before there’s any code to throw away. If the rule is out of date, a person can make the case for changing it.</p>
+    <p class="when-1">No false alarm, no meeting, and no comment for anyone to dismiss.</p>
+    <p class="go"><a class="push red" href="/install">Install for Jira</a> <a class="push" href="evidence.html">See the evidence</a></p>
+    <p class="small">The gates, rules, rulings and times are from a recorded run of the app on 13 December 2026. The company is made up, and the robot is an illustration.</p>
+  </div></section>
 </div>
 
-<section class="jira" id="jira" aria-labelledby="jira-title">
-  <div class="words">
-    <h2 id="jira-title">It shows up on the ticket, before anyone writes code</h2>
-    <p>Both quotes, who approved the rule, and a link to where it was decided. Then it’s your call: send it for review, dismiss it, or put the case for changing the rule.</p>
-  </div>
-  <div class="shot" tabindex="0" role="region" aria-label="Conflict panel screenshot"><img src="panel.png" width="1400" height="840" alt="The Overruled panel on a Jira issue. It says Conflict, quotes the decision and the issue side by side, names Priya Raman as the approver, and offers Create review task, Record intentional override and Dismiss."></div>
-</section>
-
-<section class="jira quiet" aria-labelledby="quiet-title">
-  <div class="words">
-    <h2 id="quiet-title">When it can’t prove it, it says nothing</h2>
-    <p>This ticket uses nearly the same words but breaks nothing. So there’s no comment and no label, and the panel shows which check stopped it.</p>
-    <p>The language model proposes and fixed rules decide. The last check asks the model a second question: could both be true at once? If the model is down, you get an error and never a guess.</p>
-  </div>
-  <div class="shot" tabindex="0" role="region" aria-label="Not flagged panel screenshot"><img src="quiet.png" width="1232" height="955" loading="lazy" alt="The Overruled panel on the read replica ticket. It says Related, not proven, and lists the six checks a conflict must pass. The third one stopped it: the model did not read the issue as going against the decision."></div>
-</section>
-
-<section class="register" aria-labelledby="register-title">
-  <div class="head">
-    <h2 id="register-title">The rules are the ones you already wrote</h2>
-    <p>Choose “Record decision” on a Confluence page or a Jira comment. Overruled pulls out the rule, the reason and the approver, and an admin confirms it. When a decision is replaced, the old one stops counting.</p>
-  </div>
-  <div class="shot" tabindex="0" role="region" aria-label="Decision list screenshot"><img src="register.png" width="1563" height="784" loading="lazy" alt="The list of recorded decisions in Jira: five active and one superseded, each with who approved it, when it is due for review and a link to its source."></div>
-</section>
-
-<section class="agents" id="agents" aria-labelledby="agents-title">
-  <div class="words">
-    <h2 id="agents-title">Your coding agent can ask first</h2>
-    <p>Overruled runs an MCP server through Atlassian, so an agent can check its plan before it writes a line. The same three tools power a Rovo agent you can ask in plain words.</p>
-    <p>No proof comes back as <code>abstained</code>, so silence never reads as a yes. Agents can read <a href="skill.md">skill.md</a>.</p>
-  </div>
-  <div class="calls" data-calls>
-    <section>
-      <h3>Does this plan break a rule?</h3>
-      <pre tabindex="0"><b>check-conflict</b>
-  text: "The Shipping service will query the
-         Orders database directly to get
-         delivery addresses."
-
-<i>state</i>          <em>conflict</em>
-<i>abstained</i>      false
-<i>approver</i>       Priya Raman
-<i>decisionQuote</i>  "No service reads or writes another
-                service's database; data owned by
-                another service is fetched through
-                that service's API or its published
-                events."</pre>
-      <p>Answered in 3.3 seconds.</p>
-    </section>
-    <section>
-      <h3>What if no rule applies?</h3>
-      <pre tabindex="0"><b>check-conflict</b>
-  text: "Change the colour of the login
-         button to green."
-
-<i>state</i>          none
-<i>abstained</i>      true
-<i>reason</i>         "No conflict with a recorded decision
-                could be shown."</pre>
-      <p>Answered in 2.3 seconds.</p>
-    </section>
-    <section>
-      <h3>What have we decided?</h3>
-      <pre tabindex="0"><b>search-decisions</b>
-  query: "kubernetes"
-
-<i>decisions</i>      []
-<i>summary</i>        "I have no recorded decision on that."</pre>
-      <p>Answered in 0.7 seconds.</p>
-    </section>
-    <section>
-      <h3>Why did we decide it?</h3>
-      <pre tabindex="0"><b>explain-decision</b>
-  decisionId: "DEC-S47PE3"
-
-<i>status</i>         active
-<i>approver</i>       Priya Raman
-<i>decidedOn</i>      2026-04-14
-<i>reviewOn</i>       2027-04-14
-<i>rationale</i>      "Direct reads turn a private schema
-                into a public contract, so the owning
-                team can no longer change its tables
-                without breaking callers it cannot
-                see."</pre>
-      <p>Answered in 2.2 seconds.</p>
-    </section>
-    <p class="note">Real replies from the live MCP server, shortened and laid out to fit.</p>
-  </div>
-</section>
-
-<section class="results" id="results" aria-labelledby="results-title">
-  <h2 id="results-title">44 tickets it had never seen</h2>
-  <p class="lead">18 break a decision. 26 don’t. I locked them in the repository before tuning anything, then ran the test once. Each square is one ticket. Pick any of them.</p>
-  <div data-eval><p>The numbers are in <a href="data/eval-results.json">eval-results.json</a>.</p></div>
-  <div class="cols">
-    <p><b>The model alone tied with the full app,</b> so this set was too easy to show that the checks make it more accurate. What they give you is a guarantee: nothing is flagged unless both quotes are real and the decision is still in force.</p>
-    <p>I wrote and labelled every case myself, and the set is small. Treat it as a comparison between versions. It won’t tell you how Overruled does on your own tickets.</p>
-  </div>
-</section>
-
+<div class="after" data-after>
 <section class="try" id="try" aria-labelledby="try-title">
   <div class="words">
     <h2 id="try-title">Test it in five minutes</h2>
@@ -208,6 +148,7 @@
     <li><b>I haven’t measured whether it reduces rework.</b></li>
   </ul>
 </section>
+</div>
 </main>
 
 <footer>

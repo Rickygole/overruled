@@ -1,0 +1,142 @@
+/* The home page: one 3D world behind the text. Red is for a ruling or the main button. */
+
+.home { background: #ffe71f; }
+.world { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; opacity: 0; transition: opacity 500ms; }
+.ready .world { opacity: 1; }
+.playing, .playing body { overflow: hidden; }
+
+.bar { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; padding: 0.9rem var(--edge); }
+.bar nav { display: flex; gap: 0 1.5rem; font-size: 1rem; font-weight: 600; }
+.bar nav a { padding: 0.6rem 0; text-decoration: none; }
+.bar nav a:hover { text-decoration: underline; }
+.playing .bar { display: none; }
+
+.push {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
+  min-height: 3.5rem; padding: 0.6rem 1.6rem; border: 0; border-radius: 0.9rem;
+  background: #fff; color: var(--ink); font: 750 1.1875rem/1.2 "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none; cursor: pointer; transition: transform 160ms var(--out);
+}
+.push.red { background: #d0121a; color: #fff; }
+.push:hover { transform: scale(1.04); }
+.push:active { transform: scale(0.96); }
+.push:disabled { opacity: 0.5; }
+.go { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.small { font-size: 1rem; line-height: 1.45; }
+
+/* title */
+
+.court { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 34rem; }
+.court > * { position: absolute; }
+.intro { inset: auto var(--edge) clamp(1.25rem, 4.5vh, 2.75rem); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 3rem; }
+.intro h1 { max-width: 38rem; font-size: clamp(1.375rem, 2.15vw, 2rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.03em; word-spacing: 0; text-wrap: balance; }
+.flat-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hud, .choice, .final { visibility: hidden; }
+[data-mode="game"] .intro, [data-mode="end"] .intro { visibility: hidden; }
+[data-mode="game"] .hud, [data-mode="game"] .choice:not([hidden]), [data-mode="end"] .final { visibility: visible; }
+.court [hidden] { display: none; }
+
+/* playing */
+
+.hud { inset: 0 0 auto; display: flex; align-items: center; gap: 0.5rem 1.5rem; padding: 0.8rem var(--edge); font-weight: 650; }
+.hud button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.hud p { margin-left: auto; white-space: nowrap; }
+.hud button { white-space: nowrap; }
+.hud b { font-size: 1.5rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.pips { display: flex; gap: 0.4rem; }
+.pips i { width: 1rem; height: 1rem; border: 2.5px solid var(--ink); border-radius: 50%; }
+.pips .now { background: #fff; }
+.pips .yes { background: var(--ink); }
+.pips .no { background: #d0121a; }
+.clock { position: absolute; inset: 0 0 auto; height: 0.5rem; background: rgb(20 20 20 / 0.15); }
+.clock i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+.clock .low { background: #d0121a; }
+
+.choice { inset: auto var(--edge) clamp(1rem, 3vh, 1.75rem); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.choice p { display: none; }
+.choice .push { min-width: min(17rem, 48%); min-height: 4.25rem; font-size: 1.375rem; }
+kbd { font: inherit; opacity: 0.75; }
+
+.call {
+  left: 50%; top: 50%; width: min(40rem, 100% - 2rem); max-height: calc(100% - 2rem); overflow-y: auto;
+  display: grid; gap: 0.9rem; padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: 1.5rem;
+  background: #fff; transform: translate(-50%, -50%); animation: in 320ms var(--out) both;
+}
+@keyframes in { from { transform: translate(-50%, -42%) scale(0.85); opacity: 0; } }
+.call h2 { font-size: clamp(2.5rem, 6vw, 4rem); }
+.call.no h2 { color: #d0121a; }
+.call dl { display: grid; gap: 0.2rem; }
+.call dt { font-size: 1rem; color: var(--soft); }
+.call dd { margin: 0 0 0.5rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
+.call .push { justify-self: start; }
+
+.final { inset: 0 auto 0 var(--edge); width: min(27rem, 36vw); display: grid; align-content: center; gap: 1.25rem; }
+.final h2 { font-size: clamp(2.75rem, 5.2vw, 4.75rem); }
+
+/* the journey: text sits on the ground colour, the world is beside it */
+
+.trip { position: relative; z-index: 1; padding-top: 50vh; pointer-events: none; }
+.trip a, .trip button { pointer-events: auto; }
+.trip section { height: 190vh; padding: 0 var(--edge); }
+.trip .long { height: 340vh; }
+.trip section:last-child { height: 230vh; }
+.say { position: sticky; top: 50vh; width: min(25rem, 33vw); display: grid; gap: 1.1rem; transform: translateY(-50%); }
+.ready .say { opacity: 0; transition: opacity 260ms; }
+.ready .here .say { opacity: 1; }
+.trip section:not(.here) .say :is(a, button) { pointer-events: none; }
+.say h2 { font-size: clamp(2.5rem, 4.6vw, 4.5rem); }
+.say p { font-size: 1.1875rem; line-height: 1.45; font-weight: 500; }
+.say .small { font-size: 1rem; }
+.pick { display: grid; border-radius: 0.9rem; overflow: hidden; background: #fff; }
+.pick button { min-height: 3.1rem; padding: 0.6rem 1.1rem; border: 0; background: none; color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 650; line-height: 1.25; text-align: left; cursor: pointer; }
+.pick button:hover { background: #ececec; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.pick button:focus-visible { outline-offset: -5px; }
+.pick button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+.when-1, [data-case="1"] .when-0 { display: none; }
+[data-case="1"] .when-1 { display: block; }
+
+.home .button { border-radius: 0.9rem; }
+.after { position: relative; z-index: 2; background: #fff; }
+
+@media (min-width: 64rem) { .call { left: var(--edge); width: calc(50% - var(--edge) - 0.75rem); transform: translate(0, -50%); animation-name: in-left; } }
+@keyframes in-up { from { transform: translate(-50%, 2rem) scale(0.9); opacity: 0; } }
+@keyframes in-left { from { transform: translate(0, -42%) scale(0.85); opacity: 0; } }
+
+@media (max-aspect-ratio: 95/100) {
+  .bar { gap: 0 1rem; }
+  .bar nav { gap: 0 1rem; }
+  .bar nav a[href*="github"] { display: none; }
+  .say { top: calc(100svh - 1.25rem); width: auto; max-width: 34rem; transform: translateY(-100%); gap: 0.7rem; }
+  .say h2 { font-size: clamp(2rem, 8.5vw, 3rem); }
+  .say p { font-size: 1.0625rem; line-height: 1.38; }
+  .say .small { font-size: 0.9375rem; }
+  .pick { grid-template-columns: 1fr 1fr; }
+  .choice { flex-wrap: wrap; inset-inline: 1rem; }
+  .choice .push { flex: 1; min-width: 0; padding-inline: 0.5rem; font-size: 1.125rem; }
+  kbd { display: none; }
+  .trip .push { padding-inline: 0.95rem; font-size: 1.0625rem; }
+  .trip .go { gap: 0.5rem; flex-wrap: nowrap; }
+  .intro .push { padding-inline: 1.15rem; font-size: 1.125rem; }
+  .hud { gap: 0.8rem; padding-inline: 1rem; font-size: 1rem; }
+  .hud b { font-size: 1.25rem; }
+  .pips { gap: 0.25rem; }
+  .pips i { width: 0.8rem; height: 0.8rem; border-width: 2px; }
+  .call { top: auto; bottom: 1rem; transform: translateX(-50%); animation-name: in-up; }
+  .final { inset: auto var(--edge) 1.25rem; width: auto; gap: 0.8rem; }
+  .final h2 { font-size: 2.5rem; }
+  .final .small { font-size: 0.9375rem; }
+}
+
+/* No WebGL or no script: the same story as plain text. */
+.flat .world { display: none; }
+.flat .flat-name { position: static; display: block; width: auto; height: auto; clip-path: none; font-size: clamp(4rem, 15vw, 14rem); font-weight: 900; letter-spacing: -0.05em; line-height: 0.95; }
+.flat .intro h1 { max-width: none; }
+.flat [data-play], .flat .pick { display: none; }
+.flat .trip section { height: auto; padding-block: 3rem; }
+.flat .say { position: static; transform: none; width: auto; max-width: 40rem; }
+@media (scripting: none) {
+  .world, [data-play], .pick { display: none; }
+  .trip section { height: auto !important; padding-block: 3rem; }
+  .say { position: static; transform: none; width: auto; max-width: 40rem; }
+}
