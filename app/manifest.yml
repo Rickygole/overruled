@@ -51,7 +51,7 @@ modules:
   action:
     - key: search-decisions
       name: Search decisions
-      function: search-decisions
+      function: search-decisions-fn
       actionVerb: GET
       description: >
         Searches the team's recorded decisions. Use it before answering any question about what the team decided.
@@ -69,7 +69,7 @@ modules:
           description: "Optional filter: active, proposed, stale, superseded or rejected."
     - key: explain-decision
       name: Explain decision
-      function: explain-decision
+      function: explain-decision-fn
       actionVerb: GET
       description: >
         Returns one recorded decision with its rationale, approver, verbatim source quotes and links.
@@ -81,7 +81,7 @@ modules:
           description: A decision id such as DEC-7K2QF9.
     - key: check-conflict
       name: Check conflict
-      function: check-conflict
+      function: check-conflict-fn
       actionVerb: GET
       description: >
         Checks proposed work against recorded decisions. Pass the work as text, or an issue key. Always relay
@@ -127,11 +127,11 @@ modules:
     - key: consume
       handler: index.consume
       timeoutSeconds: 300
-    - key: search-decisions
+    - key: search-decisions-fn
       handler: index.searchDecisions
-    - key: explain-decision
+    - key: explain-decision-fn
       handler: index.explainDecision
-    - key: check-conflict
+    - key: check-conflict-fn
       handler: index.checkConflict
 
 resources:
