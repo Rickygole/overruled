@@ -22,7 +22,7 @@ conflict, it doesn't raise one, and it tells you which check stopped it.
 
 ## How a conflict is decided
 
-The model gives an opinion and ordinary code decides. The whole check is one function,
+The model proposes and fixed rules decide. The whole check is one function,
 `checkItem(item, decisions, llm, cfg)` in [`app/src/engine`](app/src/engine), and the evaluation runs that
 same code. A conflict needs all six checks, in this order:
 

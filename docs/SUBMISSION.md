@@ -97,7 +97,7 @@ for the MCP part. No music needed. Reset the demo data first: Settings > Remove 
 | 0:35 | Open the panel: both quotes, approver, source link | "It shows the rule and the ticket, both word for word, who approved the rule, and where. I can check it myself in five seconds." |
 | 0:55 | Click Create review task, open the linked task | "I can send it for review, or if we've changed our minds, record a new decision that replaces the old one." |
 | 1:15 | Create the read replica issue. Side bar says Related, not proven. Open it | "Now nearly the same words. A read replica for the Orders database. That breaks nothing, so it isn't flagged, and nothing is posted on the ticket." |
-| 1:35 | Point at the list of six checks | "It tells me which check stopped it. The model only gives an opinion. These six checks decide, and they're ordinary code." |
+| 1:35 | Point at the list of six checks | "It tells me which check stopped it. The model proposes and fixed rules decide. All six have to pass before it flags anything." |
 | 1:55 | Confluence page, menu, Record decision. Then confirm it in Jira | "Decisions come from where you already write them. It finds the sentence, the reason and the approver. An admin confirms it before it counts." |
 | 2:20 | Rovo chat, Overruled agent: "Can the Billing service read the Orders database?" | "In Rovo you can just ask. It answers from recorded decisions, and if there isn't one, it says so." |
 | 2:40 | MCP client in a terminal calling check-conflict | "Coding agents can ask too, before they write the code. No proof comes back as 'abstained', so they can't take silence for a yes." |
