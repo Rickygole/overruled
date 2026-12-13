@@ -1,4 +1,5 @@
-export const PROMPT_VERSION = 'v1';
+// Bump this when a prompt or a gate changes: stored results from another version are checked again.
+export const PROMPT_VERSION = 'v2';
 
 const MAX_ITEM_CHARS = 4000;
 const MAX_SUMMARY_CHARS = 300;
@@ -14,10 +15,26 @@ function clip(value, max) {
   return s.length <= max ? s : s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '');
 }
 
+/** Like clip, but ends after a whole sentence or line, so no statement is cut in half. */
+function clipAtSentence(value, max) {
+  const s = String(value ?? '');
+  if (s.length <= max) return s;
+  const ends = [...s.slice(0, max).matchAll(/[.!?](?=\s)|\n/g)];
+  const end = ends.length ? ends.at(-1).index + 1 : 0;
+  // With no break in the second half, cut at a word instead of dropping most of the text.
+  return end > max / 2 ? s.slice(0, end) : clip(s, max).replace(/\s+\S*$/, '');
+}
+
 /** The part of a work item that the model sees. Quotes are verified against exactly this. */
 export function clipItem(item) {
-  const summary = clip(item.summary, MAX_SUMMARY_CHARS);
-  return { summary, description: clip(item.description, MAX_ITEM_CHARS - summary.length) };
+  const summary = clipAtSentence(item.summary, MAX_SUMMARY_CHARS);
+  return { summary, description: clipAtSentence(item.description, MAX_ITEM_CHARS - summary.length) };
+}
+
+/** True when the item is too long for the model to see all of it. */
+export function isClipped(item) {
+  const seen = clipItem(item);
+  return seen.summary !== String(item.summary ?? '') || seen.description !== String(item.description ?? '');
 }
 
 const decisionView = (d) => ({

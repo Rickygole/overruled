@@ -2,12 +2,13 @@ import { effectiveStatus } from './decisions.js';
 import { applyGates, DEFAULT_THRESHOLD } from './gates.js';
 import { LlmError } from './llm.js';
 import { parseClassification, parseSecondPass } from './parse.js';
-import { classifyPrompt, PROMPT_VERSION, secondPassPrompt } from './prompts.js';
+import { classifyPrompt, isClipped, PROMPT_VERSION, secondPassPrompt } from './prompts.js';
 import { retrieveCandidates } from './retrieve.js';
 import { normalizeText, sha256Hex } from './text.js';
 
 const CLASSIFY_MAX_TOKENS = 2000;
 const SECOND_MAX_TOKENS = 800;
+const MAX_CANDIDATES = 5;
 const ORDER = { conflict: 0, related: 1, none: 2 };
 
 export function contentHash(item) {
@@ -44,7 +45,14 @@ export async function checkItem(item, decisions, llm, cfg) {
   const gateCfg = { today, threshold: cfg.threshold ?? DEFAULT_THRESHOLD };
 
   const byStatus = (...wanted) => decisions.filter((d) => wanted.includes(effectiveStatus(d, today)));
-  const cands = retrieveCandidates(item, byStatus('active'), { today });
+  const ranked = retrieveCandidates(item, byStatus('active'), { today, k: Infinity });
+  const cands = ranked.slice(0, MAX_CANDIDATES);
+  // What was not read is said out loud, so a partial check never looks like a full one.
+  const unread = ranked.slice(MAX_CANDIDATES).filter((c) => c.sharedTags.length > 0).length;
+  const limits = [
+    isClipped(item) ? 'This ticket is long, so only its first part was checked.' : '',
+    unread ? `${unread} more related decision${unread === 1 ? ' was' : 's were'} not checked.` : '',
+  ].filter(Boolean);
   // Replaced and out of date decisions are reported, never sent to the model.
   const retired = retrieveCandidates(item, byStatus('stale', 'superseded'), { today })
     .filter((c) => c.sharedTags.length > 0);
@@ -56,7 +64,8 @@ export async function checkItem(item, decisions, llm, cfg) {
     decisionsVersion,
     state: fields.state,
     abstained: fields.state !== 'conflict',
-    reason: fields.reason,
+    reason: [fields.reason, ...(fields.error ? [] : limits)].join(' '),
+    partial: limits.length > 0,
     findings: fields.findings,
     model: meta.model,
     promptVersion: PROMPT_VERSION,

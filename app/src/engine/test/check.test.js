@@ -123,7 +123,7 @@ test('one classify call over at most five candidates, conflicts listed first', a
   assert.equal(out.findings.length, 5);
   assert.equal(out.state, 'conflict');
   assert.equal(out.findings[0].state, 'conflict');
-  assert.equal(out.reason, `Conflicts with ${out.findings[0].decisionId}.`);
+  assert.equal(out.reason, `Conflicts with ${out.findings[0].decisionId}. 2 more related decisions were not checked.`);
 });
 
 test('secondPass: false skips the second call', async () => {
@@ -231,7 +231,7 @@ test('injection: a fully obedient model with real quotes still meets the second 
     })),
   ), { bothCanBeTrue: 'yes', reason: 'The ticket changes nothing.' }, { bothCanBeTrue: 'yes', reason: '' }), cfg);
   assert.notEqual(out.state, 'conflict');
-  assert.deepEqual(out.findings.map((f) => f.stoppedBy).sort(), ['secondPass', 'sharedTag']);
+  assert.deepEqual(out.findings.map((f) => f.stoppedBy).sort(), ['secondPass', 'secondPass']);
 });
 
 test('negation: a ticket that removes the violation is not flagged', async () => {
@@ -245,4 +245,17 @@ test('negation: a ticket that removes the violation is not flagged', async () =>
 test('contentHash follows the text, not the key or spacing', () => {
   assert.equal(contentHash({ key: 'X', summary: 'a  b', description: 'c' }), contentHash({ key: null, summary: 'a b', description: 'c ' }));
   assert.notEqual(contentHash({ summary: 'a b', description: '' }), contentHash({ summary: 'a', description: 'b' }));
+});
+
+test('a partial check says so instead of looking like a full one', async () => {
+  const long = { key: 'A', summary: 'Orders database work', description: `${'Filler sentence about nothing. '.repeat(200)}The end.` };
+  const out = await checkItem(long, [decision()], fakeLlm(results(verdict({ label: 'unrelated', itemQuote: null, decisionQuote: null }))), cfg);
+  assert.equal(out.partial, true);
+  assert.match(out.reason, /only its first part was checked/);
+
+  const many = Array.from({ length: 7 }, (_, i) => decision({ id: `DEC-${i}` }));
+  const all = fakeLlm(results(...many.slice(0, 5).map((d) => verdict({ decisionId: d.id, label: 'consistent' }))));
+  const capped = await checkItem(catchItem, many, all, cfg);
+  assert.match(capped.reason, /2 more related decisions were not checked/);
+  assert.equal(capped.partial, true);
 });
