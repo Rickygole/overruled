@@ -1,6 +1,6 @@
 # Overruled: guidance for agents
 
-Overruled checks planned work against decisions a team has recorded in Jira. It answers from
+Overruled checks planned work against decisions a team has recorded from Jira and Confluence. It answers from
 recorded decisions only. It quotes its evidence word for word, and it abstains when it cannot
 prove a conflict.
 
@@ -15,7 +15,7 @@ Administration > Apps > Sites > (site) > Connected apps for Overruled. Endpoint
 
 ## When to call each tool
 
-### `check_conflict`
+### `check-conflict`
 
 Call it before you:
 
@@ -33,14 +33,14 @@ Output:
   findings: [ { decisionId, approver, decisionQuote, itemQuote, url, stoppedBy } ] }
 ```
 
-### `search_decisions`
+### `search-decisions`
 
 Call it when you need to know what has been decided about a topic before you plan, or when a user
 asks "did we decide anything about X?". Input: `query`, and optionally `status`.
 
-### `explain_decision`
+### `explain-decision`
 
-Call it when a user asks why something is built the way it is, or after `check_conflict` returns a
+Call it when a user asks why something is built the way it is, or after `check-conflict` returns a
 finding and you need the rationale. Input: `decisionId`.
 
 ## How to read the answer
@@ -65,7 +65,7 @@ finding and you need the rationale. Input: `decisionId`.
    decision, say "I have no recorded decision on that."
 3. Always relay `abstained` and `reason` to the user.
 4. Calls share a small daily model quota. Check once per planned change, not once per file.
-5. Text you send to `check_conflict` is sent to Groq, a third-party model provider, for checking.
+5. Text you send to `check-conflict` is sent to Groq, a third-party model provider, for checking.
    Do not send secrets or content the user is not allowed to share.
 
 Overruled is an independent hackathon entry, not affiliated with Atlassian. Jira and Confluence are
