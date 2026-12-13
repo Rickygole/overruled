@@ -155,6 +155,8 @@ function Proposal({ decision, replaces, canAct, onChanged }) {
   const [error, setError] = useState(null);
   const evidence = pickEvidence(decision, null);
   const hidden = decision.visible === false;
+  // Most decisions are recorded in the source's own words, so do not print the sentence twice.
+  const repeatsQuote = Boolean(evidence) && evidence.quote === decision.statement;
 
   const act = async (action) => {
     setBusy(action);
@@ -180,10 +182,14 @@ function Proposal({ decision, replaces, canAct, onChanged }) {
         />
         {hidden ? null : (
           <Stack space="space.050">
-            <Text size="small" weight="semibold" color="color.text.subtle">
-              Proposed decision
-            </Text>
-            <Text weight="semibold">{decision.statement}</Text>
+            {repeatsQuote ? null : (
+              <>
+                <Text size="small" weight="semibold" color="color.text.subtle">
+                  Proposed decision
+                </Text>
+                <Text weight="semibold">{decision.statement}</Text>
+              </>
+            )}
             {decision.rationale ? <Text>{decision.rationale}</Text> : null}
           </Stack>
         )}

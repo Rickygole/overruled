@@ -13,7 +13,7 @@ export function DecisionPreview({ decision, sourceLabel }) {
   return (
     <Stack space="space.100">
       <Quote label={sourceLabel} text={evidence && evidence.quote} />
-      <Text weight="semibold">{decision.statement}</Text>
+      {evidence && evidence.quote === decision.statement ? null : <Text weight="semibold">{decision.statement}</Text>}
       <Text size="small" color="color.text.subtle">
         {decision.id}
       </Text>
