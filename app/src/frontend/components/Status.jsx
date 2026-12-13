@@ -28,7 +28,7 @@ function gateState(finding, key, index, stopIndex) {
  * *why* something was not flagged: the reader can see exactly which check said no.
  *
  * Each row's state is carried three ways: the icon shape (tick, cross, dash), the icon's spoken
- * label for screen readers, and bold text plus "stopped here" on the row that stopped it.
+ * label for screen readers, and bold text plus "nothing was flagged" on the row that stopped it.
  */
 export function GateList({ finding }) {
   const stopIndex = finding.stoppedBy ? GATES.findIndex((g) => g.key === finding.stoppedBy) : -1;
@@ -46,7 +46,7 @@ export function GateList({ finding }) {
             {state === 'passed' ? (
               <Icon glyph="status-success" label="Passed" color="color.icon.success" size="small" />
             ) : state === 'stopped' ? (
-              <Icon glyph="status-error" label="Stopped here" color="color.icon.danger" size="small" />
+              <Icon glyph="cross-circle" label="Stopped here" color="color.icon" size="small" />
             ) : (
               <Icon glyph="minus" label="Not needed" color="color.icon.subtle" size="small" />
             )}
@@ -57,7 +57,7 @@ export function GateList({ finding }) {
             >
               {gate.label}
               {extra}
-              {state === 'stopped' ? ' (not met, stopped here)' : ''}
+              {state === 'stopped' ? ' (no, so nothing was flagged)' : ''}
               {state === 'skipped' ? ' (not needed)' : ''}
             </Text>
           </Inline>
