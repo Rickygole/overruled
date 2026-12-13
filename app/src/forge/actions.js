@@ -1,5 +1,5 @@
 // Rovo agent and MCP actions. Read only. Everything is filtered by what the calling user may see.
-import { checkItem, effectiveStatus, contentHash } from '../engine/index.js';
+import { checkItem, effectiveStatus, contentHash, PROMPT_VERSION } from '../engine/index.js';
 import { getLlm } from './llm-port.js';
 import { readItem } from './jira.js';
 import { HttpError, isAuthNeeded } from './request.js';
@@ -8,7 +8,9 @@ import * as store from './store.js';
 import * as p from './pure.js';
 
 /** Actions answer with an `error` field, so an agent can relay it instead of guessing. */
-const action = (run) => async (payload) => {
+const action = (name, run) => async (payload) => {
+  // The name only: what people ask about never goes to the logs.
+  console.log(`Action ${name}`);
   try {
     return await run(payload ?? {});
   } catch (error) {
@@ -32,7 +34,7 @@ const summaryOf = (d, today) => ({
 
 const STATUSES = ['active', 'proposed', 'stale', 'superseded', 'rejected'];
 
-export const searchDecisions = action(async (payload) => {
+export const searchDecisions = action('search-decisions', async (payload) => {
   const query = p.textOf(payload.query, 'query', { max: 200 }).toLowerCase();
   const status = p.textOf(payload.status, 'status', { max: 20, required: false }).toLowerCase();
   if (status && !STATUSES.includes(status)) throw new p.InputError(`status must be one of ${STATUSES.join(', ')}`);
@@ -60,7 +62,7 @@ export const searchDecisions = action(async (payload) => {
   };
 });
 
-export const explainDecision = action(async (payload) => {
+export const explainDecision = action('explain-decision', async (payload) => {
   const id = p.decisionIdOf(payload.decisionId);
   const decision = await store.getDecision(id);
   if (!decision || !(await visibilityChecker()(decision))) {
@@ -76,14 +78,15 @@ export const explainDecision = action(async (payload) => {
   };
 });
 
-export const checkConflict = action(async (payload) => {
+export const checkConflict = action('check-conflict', async (payload) => {
   const issueKey = payload.issueKey ? p.issueKeyOf(String(payload.issueKey).toUpperCase()) : null;
   const text = p.textOf(payload.text, 'text', { max: 4000, required: !issueKey });
 
   // With an issue key the issue is what gets checked, read with the caller's permissions.
-  const item = issueKey
-    ? (await readItem(issueKey, 'user')).item
-    : { key: null, summary: text.split('\n')[0].slice(0, 200), description: text };
+  const issue = issueKey ? await readItem(issueKey, 'user') : null;
+  if (issue?.securityLevel) throw new p.InputError(p.SECURED_ISSUE);
+  // Free text stays in one field. Splitting it could cut a "not" off from what it negates.
+  const item = issue ? issue.item : { key: null, summary: '', description: text };
 
   const [decisions, decisionsVersion, settings] = await Promise.all([
     store.getDecisions(),
@@ -96,7 +99,8 @@ export const checkConflict = action(async (payload) => {
   const cached = issueKey ? await store.getCheck(issueKey) : null;
   const activeIds = new Set(decisions.filter((d) => effectiveStatus(d, today) === 'active').map((d) => d.id));
   let result = cached;
-  if (!p.isFreshCheck(cached, { contentHash: contentHash(item), decisionsVersion, activeIds })) {
+  if (!p.isFreshCheck(cached, { contentHash: contentHash(item), decisionsVersion, activeIds, promptVersion: PROMPT_VERSION })) {
+    if (!(await store.takePersonalTurn(payload.context?.accountId))) throw new p.InputError(p.PERSONAL_LIMIT_REACHED);
     // Only decisions the caller can read are offered to the model.
     const readable = [];
     for (const d of decisions) if (await isVisible(d)) readable.push(d);

@@ -125,6 +125,18 @@ export async function getQuota() {
   return { calls, remaining: dailyCallBudget - calls, budget: dailyCallBudget };
 }
 
+/** Requests one person may trigger by hand in a day, so nobody can use up the shared budget alone. */
+const PERSONAL_LIMIT = 60;
+
+/** Counts a hand-triggered request. Returns false when this person has used up today's share. */
+export async function takePersonalTurn(accountId) {
+  const key = `uq:${todayOf()}:${String(accountId || 'unknown').replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  const used = (await kvs.get(key)) ?? 0;
+  if (used >= PERSONAL_LIMIT) return false;
+  await kvs.set(key, used + 1, { ttl: DAY_TTL });
+  return true;
+}
+
 /**
  * Counts `n` model calls against today's budget. Returns a negative `remaining`, and counts
  * nothing, when they do not fit. KVS has no atomic increment, so simultaneous callers can
