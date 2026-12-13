@@ -228,3 +228,30 @@ Paste the nine steps from [Testing steps for judges](#testing-steps-for-judges),
 
 TBD. Fill in after the final eval run, starting from the failures it shows.
 
+## Video script
+
+Target length 4:40. Hard ceiling 4:45. Record the app running on the real platform, with no mockups and no copyrighted music. Keep non-Atlassian logos and brand names off screen, and use a plain terminal for MCP.
+
+| Time | On screen | Voiceover |
+| --- | --- | --- |
+| 0:00 to 0:25 | A Confluence decision, then a Jira ticket that reverses it | "Teams decide things, forget why, and later decide the opposite. Search finds documents. Nothing checks new work against decisions." |
+| 0:25 to 1:25 | Create the catch ticket live. Panel shows Conflict, both quotes, approver | "This ticket has Billing reading straight from the Orders database. Overruled found the decision against that, quoted it word for word, quoted the ticket, and named who approved it." |
+| 1:25 to 2:00 | Create review task, then record an intentional override | "A conflict is not always a mistake. Send it for review, or override it on purpose. The new decision supersedes the old one, so the history stays complete." |
+| 2:00 to 2:35 | With the original decision still active, create the read replica ticket. Panel shows Related, with the reason | "Same database, different question. A replica does not break the rule, so there is no flag and no comment. Overruled proves a conflict or stays quiet." |
+| 2:35 to 3:10 | Ask the agent in Rovo chat why services do not share databases | "Ask why in Rovo and you get the decision, the reason, the approver and the source. If nothing is recorded, it says so." |
+| 3:10 to 3:50 | Plain terminal MCP client checks a planned change against the deployed app | "Coding agents can check before they open a ticket or a pull request. And when there is no proof, the answer says it abstained. That is not a green light." |
+| 3:50 to 4:20 | Eval results table | "On 30 held-out synthetic cases, precision was TBD and the false flag rate was TBD. You can run the same test inside the app." |
+| 4:20 to 4:40 | Decision health page, then name and tagline | "For engineering managers tired of relitigating decisions. Overruled. Cite the decision, or stay quiet. The install link is in the description." |
+
+Recording note: the override at 1:25 supersedes the decision that the replica and Rovo segments rely on. Record those two first, or reset the demo data before them.
+
+## Check before publishing
+
+- [ ] Every feature named here works on a clean second site. Cut what does not, especially the override flow, the stale sweep, health page counts, and Rovo actions beyond search and check.
+- [ ] Every TBD is filled from a real run, or its line is removed.
+- [ ] The paste text in steps 5 and 6 matches the demo data and returns the stated result repeatedly.
+- [ ] The demo decision behind the Rovo question is loaded and confirmed.
+- [ ] MCP tool names and response shape match the shipped app.
+- [ ] The privacy section matches what is actually sent to Groq.
+- [ ] The install link, demo video link and `skill.md` link resolve.
+- [ ] The video is public and under 4:45.
