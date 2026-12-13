@@ -41,9 +41,9 @@ Confluence content action, a product trigger, an async queue and consumer, Forge
 three Rovo actions and a Rovo MCP module.
 
 A language model on Groq reads the issue against up to five decisions and gives an opinion. That opinion
-can't flag anything by itself. Ordinary code checks that the decision is in force, that both quotes are
+can't flag anything by itself. Fixed rules decide. They require that the decision is in force, that both quotes are
 word for word in their sources and not under something like "Out of scope", that the model is confident,
-that both are about the same thing, and that a second question, "could both be true?", doesn't come back yes.
+that both are about the same thing, and that the model, asked a second question, doesn't say both could be true.
 The panel names the check that stopped it.
 
 People see a decision's content only if they can open its source. That holds in the panel, in Rovo and over MCP.
@@ -85,24 +85,36 @@ The cases are synthetic and one person labelled them. It only knows decisions so
 them by shared names and words, so it can miss one phrased very differently. Issue text goes to Groq. All
 installs share one free daily allowance of model calls. I haven't measured whether it reduces rework.
 
-## Video script (about 3:30)
+## Video script (about 3:40)
 
 Record the installed app, 1080p or higher, with notifications off. Use one browser window, plus a terminal
-for the MCP part. No music needed. Reset the demo data first: Settings > Remove demo data, then Load demo data.
+for the MCP part. No music needed. If a wait is cut, put "waiting cut" on screen.
+
+Before you press record:
+
+1. In Overruled, Settings: Remove demo data, then Load demo data.
+2. Open these tabs in order: the project page, the ADR-001 issue, the Jira board, the Confluence decision page, Rovo chat.
+3. Have this text ready to paste.
+   - First ticket: `Billing service reads directly from the Orders database`
+   - Its description: `For faster reporting, the Billing service will read directly from the Orders database.`
+   - Second ticket: `Add a read replica for the Orders database`
+   - Rovo: `Can the Billing service read the Orders database?`
+4. Do one full run without recording.
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | The decision issue, ADR-001, with the rule on screen | "In April this team decided that no service reads another service's database. That's written down. Nobody will look for it." |
-| 0:12 | Create the Billing issue, live. Refresh. Side bar says Conflict | "It's December, and someone opens this. Billing reads straight from the Orders database. Jira doesn't mind. Overruled does." |
-| 0:35 | Open the panel: both quotes, approver, source link | "It shows the rule and the ticket, both word for word, who approved the rule, and where. I can check it myself in five seconds." |
-| 0:55 | Click Create review task, open the linked task | "I can send it for review, or if we've changed our minds, record a new decision that replaces the old one." |
-| 1:15 | Create the read replica issue. Side bar says Related, not proven. Open it | "Now nearly the same words. A read replica for the Orders database. That breaks nothing, so it isn't flagged, and nothing is posted on the ticket." |
-| 1:35 | Point at the list of six checks | "It tells me which check stopped it. The model proposes and fixed rules decide. All six have to pass before it flags anything." |
-| 1:55 | Confluence page, menu, Record decision. Then confirm it in Jira | "Decisions come from where you already write them. It finds the sentence, the reason and the approver. An admin confirms it before it counts." |
-| 2:20 | Rovo chat, Overruled agent: "Can the Billing service read the Orders database?" | "In Rovo you can just ask. It answers from recorded decisions, and if there isn't one, it says so." |
-| 2:40 | MCP client in a terminal calling check-conflict | "Coding agents can ask too, before they write the code. No proof comes back as 'abstained', so they can't take silence for a yes." |
-| 3:00 | Eval tab with the results table | Read the numbers from the Evaluation section above, including the misses. "Small set, made up by me, locked before I tuned anything." |
-| 3:20 | The Conflict panel again, then the project page | "Overruled. Cite the decision, or stay quiet." |
+| 0:00 | The project page. Click once so the gavel hits the letters | "Your team already decided this. Somebody just opened a ticket that breaks it." |
+| 0:07 | The real app from here on. The decision issue, ADR-001, with the rule on screen | "This is Jira. In April this team decided that no service reads another service's database. That's written down. Nobody will look for it." |
+| 0:20 | Create the Billing issue, live. Refresh. Side bar says Conflict | "It's December, and someone opens this. Billing reads straight from the Orders database. Jira doesn't mind. Overruled does." |
+| 0:43 | Open the panel: both quotes, approver, source link | "It shows the rule and the ticket, both word for word, who approved the rule, and where. I can check it myself in five seconds." |
+| 1:03 | Click Create review task, open the linked task | "I can send it for review, or if we've changed our minds, record a new decision that replaces the old one." |
+| 1:23 | Create the read replica issue. Side bar says Related, not proven. Open it | "Now nearly the same words. A read replica for the Orders database. That breaks nothing, so it isn't flagged, and nothing is posted on the ticket." |
+| 1:43 | Point at the list of six checks | "It tells me which check stopped it. The model proposes and fixed rules decide. All six have to pass before it flags anything." |
+| 2:03 | Confluence page, menu, Record decision. Then confirm it in Jira | "Decisions come from where you already write them. It finds the sentence, the reason and the approver. An admin confirms it before it counts." |
+| 2:28 | Rovo chat, Overruled agent: "Can the Billing service read the Orders database?" | "In Rovo you can just ask. It answers from recorded decisions, and if there isn't one, it says so." |
+| 2:48 | MCP client in a terminal calling check-conflict | "Coding agents can ask too, before they write the code. No proof comes back as 'abstained', so they can't take silence for a yes." |
+| 3:08 | Eval tab with the results table | Read the numbers from the Evaluation section above, including the misses. "Small set, made up by me, locked before I tuned anything." |
+| 3:28 | The Conflict panel again, then the project page | "The install link is below, with demo data you can load in one click. Overruled. Cite the decision, or stay quiet." |
 
 Cut any row that doesn't work on the day. The MCP row needs outside access turned on by an admin first.
 
