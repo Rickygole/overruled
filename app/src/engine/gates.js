@@ -5,12 +5,22 @@ import { isStrongTag } from './tags.js';
 
 export const DEFAULT_THRESHOLD = 0.75;
 
+const APPROVAL_LINE = /^(?:approved|signed off|agreed|accepted|decided|confirmed)\s+(?:by|on)\b/i;
+
 /** The model's quote, if it is really in the ticket and does not cut off a negation. */
 function checkItemQuote(quote, item) {
   if (!quote) return { quote: null, problem: 'missing' };
-  const { summary, description } = clipItem(item);
-  const fields = [summary, description].filter((field) => verifyQuote(quote, field).ok);
-  if (!fields.length) return { quote: null, problem: 'not_found' };
+  // A quote must come from the part the model saw. The whole field is kept for the negation check,
+  // so a "not" past the cut still counts.
+  const seen = clipItem(item);
+  const checks = ['summary', 'description'].map((name) => ({
+    field: String(item[name] ?? ''),
+    ...verifyQuote(quote, seen[name]),
+  }));
+  const fields = checks.filter((c) => c.ok).map((c) => c.field);
+  if (!fields.length) {
+    return { quote: null, problem: checks.every((c) => c.reason === 'too_short') ? 'too_short' : 'not_found' };
+  }
   if (fields.every((field) => clipsNegation(quote, field))) return { quote: null, problem: 'negation' };
   return { quote, problem: null };
 }
@@ -21,7 +31,10 @@ function checkItemQuote(quote, item) {
  */
 function checkDecisionQuote(quote, decision) {
   for (const { quote: source } of decision.evidence ?? []) {
-    if (quote && verifyQuote(quote, source).ok) return sentenceAround(quote, source);
+    if (!quote || !verifyQuote(quote, source).ok) continue;
+    const sentence = sentenceAround(quote, source);
+    // Who approved it is not what was decided.
+    if (sentence && !APPROVAL_LINE.test(sentence)) return sentence;
   }
   return null;
 }
@@ -48,7 +61,8 @@ const QUOTE_REASONS = {
   item: {
     missing: 'No exact quote from this ticket supports a conflict.',
     not_found: 'The quote offered from this ticket could not be found word for word, so no conflict is raised.',
-    negation: 'The quote offered from this ticket leaves out a "not" right next to it, so no conflict is raised.',
+    too_short: 'The quote offered from this ticket is shorter than four words, so no conflict is raised.',
+    negation: 'This ticket rules out the part that was quoted, so no conflict is raised.',
   },
   decision: 'No exact quote from the decision supports a conflict.',
 };
@@ -81,8 +95,8 @@ export function applyGates(item, cand, cls, second, cfg) {
   else if (!gates.quotes) stoppedBy = 'quotes';
   else if (!gates.label) stoppedBy = 'label';
   else if (!gates.confidence) stoppedBy = 'confidence';
-  else if (!gates.sharedTag) stoppedBy = 'sharedTag';
   else if (gates.secondPass === 'fail') stoppedBy = 'secondPass';
+  else if (!gates.sharedTag) stoppedBy = 'sharedTag';
 
   // An unrelated verdict has no quotes by design, so report the verdict and not the missing quotes.
   if (stoppedBy === 'quotes' && cls && cls.label !== 'contradicts') stoppedBy = 'label';
@@ -104,6 +118,8 @@ export function applyGates(item, cand, cls, second, cfg) {
 
   let state = 'none';
   if (stoppedBy === null) state = 'conflict';
+  // The model saw a conflict and the second pass could not settle it: say so rather than "nothing".
+  else if (second?.bothCanBeTrue === 'unsure' && stoppedBy === 'sharedTag') state = 'related';
   else if (gates.sharedTag && (stoppedBy === 'status' || (cls && cls.label !== 'unrelated'))) state = 'related';
 
   return {
