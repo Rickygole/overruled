@@ -29,13 +29,18 @@ function occurrences(quote, source) {
   return found;
 }
 
+/** Offset of the first whole-word match in the normalized source, or -1. */
+export function findVerbatim(quote, source) {
+  return occurrences(normalizeText(quote), normalizeText(source))[0] ?? -1;
+}
+
 export function wordCount(s) {
   return normalizeText(s).split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
 /** Verbatim containment on whole words, with no minimum length. */
 export function containsVerbatim(quote, source) {
-  return occurrences(normalizeText(quote), normalizeText(source)).length > 0;
+  return findVerbatim(quote, source) !== -1;
 }
 
 export function verifyQuote(quote, source) {
