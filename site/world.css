@@ -93,6 +93,22 @@
 .after, .home footer { position: relative; z-index: 2; }
 .after { background: #fff; }
 
+/* after the world: the steps are tickets on the same blue as the belt */
+
+.home .try { padding-bottom: var(--gap); background: #2457ff; color: #fff; }
+.home .try :focus-visible { outline-color: #fff; }
+.home .steps { gap: 1.1rem; border: 0; }
+.home .steps li { padding: 1.5rem clamp(1.1rem, 2.4vw, 2rem) 1.75rem clamp(4rem, 6.5vw, 5.75rem); border: 4px solid var(--ink); border-radius: 0.6rem; background: #fff; color: var(--ink); overflow: hidden; }
+.home .steps li :focus-visible { outline-color: var(--ink); }
+.home .steps li::before { left: clamp(1.1rem, 2.4vw, 2rem); top: 1.15rem; font-size: 2.75rem; line-height: 1; }
+.home .steps h3 { font-size: 1.625rem; font-weight: 800; }
+.answer { margin: 1.4rem calc(-1 * clamp(1.1rem, 2.4vw, 2rem)) -1.75rem calc(-1 * clamp(4rem, 6.5vw, 5.75rem)); padding: 0.85rem clamp(1.1rem, 2.4vw, 2rem) 0.85rem clamp(4rem, 6.5vw, 5.75rem); background: #cfe9ff; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
+.answer::before { content: "The side bar should say"; display: block; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.answer.stop { background: #d0121a; color: #fff; }
+.home .before { background: var(--ink); color: #fff; }
+.home .before h2 { color: var(--yellow); }
+.home .before :focus-visible { outline-color: var(--yellow); }
+
 @media (max-aspect-ratio: 95/100) {
   .bar { gap: 0 1rem; }
   .bar nav { gap: 0 1rem; }

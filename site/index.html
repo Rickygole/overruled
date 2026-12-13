@@ -117,16 +117,18 @@
   <div class="words">
     <h2 id="try-title">Test it in five minutes</h2>
     <p>You need to be an admin of a site with both Jira and Confluence.</p>
-    <p class="acts"><a class="button" href="/install">Install for Jira</a></p>
+    <p class="acts"><a class="push red" href="/install">Install for Jira</a></p>
   </div>
   <ol class="steps">
-    <li><h3>Load the demo</h3><p>In Jira, open Overruled from the Apps menu. In Settings, pick an empty project and choose Load demo data.</p></li>
-    <li><h3>Break a rule</h3><p>Create a ticket with this text. Its side bar should say Conflict.</p>
+    <li><h3>Load the demo</h3><p>In Jira, open Overruled from the Apps menu. Pick an empty project and choose Load demo data. That takes about 15 seconds.</p></li>
+    <li><h3>Break a rule</h3><p>Create a ticket with this text and give it a few seconds. Then look in the side bar.</p>
       <div class="paste"><span id="p1">Summary</span><pre aria-labelledby="p1">Billing service reads directly from the Orders database</pre></div>
       <div class="paste"><span id="p2">Description</span><pre aria-labelledby="p2">For faster reporting, the Billing service will read directly from the Orders database.</pre></div>
+      <p class="answer stop">Conflict</p>
     </li>
-    <li><h3>Now don’t break it</h3><p>Nearly the same words. This one should come back as related, with nothing posted on the ticket.</p>
+    <li><h3>Now don’t break it</h3><p>Nearly the same words, but it breaks nothing. The app shouldn’t post anything on the ticket.</p>
       <div class="paste"><span id="p3">Summary</span><pre aria-labelledby="p3">Add a read replica for the Orders database</pre></div>
+      <p class="answer">Related, not proven</p>
     </li>
     <li><h3>Ask Rovo</h3><p>Open the Overruled agent in Rovo chat and ask it this.</p>
       <div class="paste"><span id="p4">Question</span><pre aria-labelledby="p4">Can the Billing service read the Orders database?</pre></div>
